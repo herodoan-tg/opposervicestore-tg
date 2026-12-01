@@ -395,7 +395,7 @@
         <h2 class="text-2xl font-extrabold mt-1">Khuyến Mãi & Cơ Hội Bán Hàng T12/2026</h2>
         <p class="text-sm text-emerald-100 mt-2 max-w-3xl">Tra cứu giá, ưu đãi mua kèm, quà tặng và điều kiện trả góp từ file CMKM tháng 12. Các trường cần xác nhận được đánh dấu rõ.</p>
       </div>
-      <div id="promotionT12App"><p class="text-sm text-slate-500">Đang tải dữ liệu chương trình…</p></div>
+      <div class="flex flex-wrap gap-2 mb-1" id="promotionModeTabs"><button type="button" data-promo-mode="phone" class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold">📱 Khuyến mãi Điện thoại</button><button type="button" data-promo-mode="iot" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-semibold">🎧 Khuyến mãi IoT & Phụ kiện</button></div><div id="promotionPhoneT12App"><p class="text-sm text-slate-500">Đang tải chương trình điện thoại…</p></div><div id="promotionT12App" class="hidden"><p class="text-sm text-slate-500">Đang tải dữ liệu chương trình…</p></div>
     </section>
 
     <section id="tab-service" class="tab-content hidden space-y-6"><div id="mgServiceCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div><div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><h3 class="font-bold mb-3">Năng Suất Kỹ Thuật Viên</h3><div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Kỹ thuật viên</th><th class="p-2 text-right">Volume</th><th class="p-2 text-right">Sửa chữa</th><th class="p-2 text-right">DV cộng thêm</th><th class="p-2 text-right">SO thường</th></tr></thead><tbody id="mgServiceStaff" class="divide-y"></tbody></table></div></div></section>
@@ -445,6 +445,8 @@
   <script src="assets/app.js"></script>
   <script src="assets/management.js?v=20261128-inventory2"></script>
   <script src="data/promotions-t12.js?v=20261201"></script>
+  <script src="data/promotions-phone-t12.js?v=20261201"></script>
+  <script src="assets/phone-promotions.js?v=20261201-phone1"></script>
   <script src="assets/promotions.js?v=20261201-promo1"></script>
 </body>
 </html>
