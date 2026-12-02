@@ -378,7 +378,7 @@ function renderHeroCards() {
   const gcsmRev = currentData.gcsmRecords.reduce((sum, r) => sum + (r.retail_price || 0), 0);
   const totalRevenue = centerRev + gcsmRev;
 
-  const totalVolume = currentData.productivity.reduce((sum, p) => sum + (p.volume || 0), 0);
+  const totalVolume = null;
 
   const cards = [
     {
@@ -410,9 +410,9 @@ function renderHeroCards() {
     },
     {
       title: 'NĂNG SUẤT SERVICE (VOLUME)',
-      value: fmtNumber(totalVolume),
-      sub: `TAT-GCSM: ${fmtPercent(currentData.tatKpi.tat_gcsm)} • Khách lẻ: ${fmtPercent(currentData.klDl.pct_khach_le)}`,
-      badge: `${currentData.productivity.length} Kỹ thuật viên`,
+      value: 'Chưa cập nhật',
+      sub: 'Đang chờ dữ liệu năng suất và vận hành dịch vụ',
+      badge: 'Chờ dữ liệu',
       badgeColor: 'bg-teal-100 text-teal-800',
       icon: 'wrench',
       iconBg: 'bg-teal-50 text-teal-600'
@@ -476,6 +476,8 @@ function renderCategoryGrid() {
 
 function renderKpiReportTable() {
   const tbody = document.getElementById('kpiReportTableBody');
+  tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-500">Chưa cập nhật dữ liệu KPI tháng. Mục này sẽ được mở khi bổ sung file nguồn.</td></tr>';
+  return;
   tbody.innerHTML = currentData.kpiReport.map(item => {
     const isPass = item.status.toUpperCase().includes('ĐẠT') && !item.status.toUpperCase().includes('KHÔNG');
     const badge = isPass
@@ -499,6 +501,8 @@ function renderKpiReportTable() {
 }
 
 function renderServiceMiniStats() {
+  document.getElementById('serviceMiniStats').innerHTML = '<div class="col-span-3 rounded-lg border border-dashed border-slate-200 p-3 text-xs text-slate-500">Chưa cập nhật dữ liệu vận hành dịch vụ.</div>';
+  return;
   const tat = currentData.tatKpi;
   const kl = currentData.klDl;
   document.getElementById('serviceMiniStats').innerHTML = `
@@ -661,24 +665,8 @@ function renderCharts() {
     }
   });
 
-  // 5. Staff Productivity Chart
+  // 5. Staff Productivity Chart is deferred until its source data is uploaded.
   destroyChart('staffProductivityChart');
-  charts['staffProductivityChart'] = new Chart(document.getElementById('staffProductivityChart'), {
-    type: 'bar',
-    data: {
-      labels: currentData.productivity.map(p => p.name),
-      datasets: [
-        { label: 'Sửa chữa (*1)', data: currentData.productivity.map(p => p.sua_chua), backgroundColor: '#0284c7', borderRadius: 4 },
-        { label: 'DV Cộng thêm (*0.5)', data: currentData.productivity.map(p => p.dich_vu_cong_them), backgroundColor: '#10b981', borderRadius: 4 },
-        { label: 'Phiếu SO Thường', data: currentData.productivity.map(p => p.so_thuong), backgroundColor: '#f59e0b', borderRadius: 4 }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
-    }
-  });
 
   // 6. Staff Sales Points Chart
   destroyChart('staffSalesChart');
@@ -760,6 +748,8 @@ function renderKlDlBox() {
 }
 
 function renderStaffTable() {
+  document.getElementById('staffTableBody').innerHTML = '<tr><td colspan="10" class="p-5 text-center text-slate-500">Chưa cập nhật dữ liệu năng suất cá nhân. Mục này sẽ được mở khi bổ sung file nguồn.</td></tr>';
+  return;
   document.getElementById('staffTableBody').innerHTML = currentData.productivity.map(p => `
     <tr class="hover:bg-slate-50">
       <td class="py-3 px-3 font-mono text-slate-500">${p.code}</td>
