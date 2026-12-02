@@ -349,7 +349,8 @@ function renderAll() {
   document.getElementById('shopTitle').textContent = currentData.meta.shopName || 'OPPO Experience & Service Store';
   document.getElementById('currentFileName').textContent = currentData.meta.fileName || 'Báo cáo Sale.xlsx';
   document.getElementById('lastUpdatedText').textContent = currentData.meta.uploadedAt || '';
-  document.getElementById('recordCountSummary').textContent = `${currentData.gcsmRecords.length} dòng GCSM SO • ${currentData.centerRecords.length} dòng Center SO`;
+  const effectiveCenterCount = typeof mgIsEffectiveCenter === 'function' ? currentData.centerRecords.filter(mgIsEffectiveCenter).length : currentData.centerRecords.length;
+  document.getElementById('recordCountSummary').textContent = `${currentData.gcsmRecords.length} dòng GCSM SO • ${effectiveCenterCount} đơn Center SO hiệu lực`;
 
   renderHeroCards();
   renderCategoryGrid();
