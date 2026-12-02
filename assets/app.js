@@ -80,15 +80,6 @@ function setupEventListeners() {
     });
   });
 
-  // File Input Upload
-  const fileInput = document.getElementById('excelUploadInput');
-  fileInput.addEventListener('change', (e) => {
-    if (e.target.files && e.target.files[0]) {
-      handleExcelFile(e.target.files[0]);
-      e.target.value = '';
-    }
-  });
-
   // Drag and drop across window
   const overlay = document.getElementById('dropZoneOverlay');
   let dragCounter = 0;
@@ -476,6 +467,7 @@ function renderCategoryGrid() {
 
 function renderKpiReportTable() {
   const tbody = document.getElementById('kpiReportTableBody');
+  if (!tbody) return;
   tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-500">Chưa cập nhật dữ liệu KPI tháng. Mục này sẽ được mở khi bổ sung file nguồn.</td></tr>';
   return;
   tbody.innerHTML = currentData.kpiReport.map(item => {
@@ -501,7 +493,9 @@ function renderKpiReportTable() {
 }
 
 function renderServiceMiniStats() {
-  document.getElementById('serviceMiniStats').innerHTML = '<div class="col-span-3 rounded-lg border border-dashed border-slate-200 p-3 text-xs text-slate-500">Chưa cập nhật dữ liệu vận hành dịch vụ.</div>';
+  const serviceStats = document.getElementById('serviceMiniStats');
+  if (!serviceStats) return;
+  serviceStats.innerHTML = '<div class="col-span-3 rounded-lg border border-dashed border-slate-200 p-3 text-xs text-slate-500">Chưa cập nhật dữ liệu vận hành dịch vụ.</div>';
   return;
   const tat = currentData.tatKpi;
   const kl = currentData.klDl;
