@@ -28,6 +28,7 @@ function mgLoadInventory(){
   }).catch(e=>{mgInventoryError=e.message||'Lỗi tải dữ liệu tồn kho';mgInventoryPromise=null;throw e;});
   return mgInventoryPromise;
 }
+function mgInvProductKey(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ');}
 function mgRenderInventory(){
   const root=document.getElementById('mgInventoryPanel');if(!root||!currentData)return;
   if(!mgInventory){root.innerHTML='<div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">'+(mgInventoryError?mgEsc(mgInventoryError):'Đang tải dữ liệu tồn kho từ GitHub…')+'</div>';if(!mgInventoryError)mgLoadInventory().then(()=>mgRenderInventory()).catch(()=>mgRenderInventory());return;}
@@ -37,11 +38,11 @@ function mgRenderInventory(){
   const phone=active.filter(r=>/phone/i.test(r['Hạng mục']||'')).reduce((s,r)=>s+mgInvNum(r['Tồn hiện tại']),0),iot=active.filter(r=>/iot/i.test(r['Hạng mục']||'')).reduce((s,r)=>s+mgInvNum(r['Tồn hiện tại']),0),access=active.filter(r=>/accessor/i.test(r['Hạng mục']||'')).reduce((s,r)=>s+mgInvNum(r['Tồn hiện tại']),0);
   const days=aged.map(r=>mgInvNum(r['Số ngày lưu kho'])),buckets=[{name:'61–90 ngày',n:days.filter(x=>x>=61&&x<=90).length},{name:'91–180 ngày',n:days.filter(x=>x>=91&&x<=180).length},{name:'181–365 ngày',n:days.filter(x=>x>=181&&x<=365).length},{name:'Trên 365 ngày',n:days.filter(x=>x>365).length}];
   const ageBy={};aged.forEach(r=>{const name=String(r['Product Details']||'Chưa rõ').trim();const o=ageBy[name]||(ageBy[name]={name,qty:0,max:0,imei:[]});o.qty++;o.max=Math.max(o.max,mgInvNum(r['Số ngày lưu kho']));o.imei.push(String(r.Imei||''));});
-  const center=mgFiltered('CENTER').filter(r=>mgNorm(r.export_type).includes('xuat ban')&&mgNorm(r.status).includes('hieu luc'));
-  const sold={};center.forEach(r=>{const key=mgNorm(r.model||r.product);if(key)sold[key]=(sold[key]||0)+mgNum(r.qty);});
-  const products=Object.values(ageBy).map(p=>{const key=mgNorm(p.name);const matched=Object.prototype.hasOwnProperty.call(sold,key);return {...p,sold:matched?sold[key]:null};}).sort((a,b)=>b.max-a.max||b.qty-a.qty);
+  const center=mgFilteredAllStaff('CENTER'),gcsm=mgFilteredAllStaff('GCSM');
+  const sold={};[...center,...gcsm].forEach(r=>{const key=mgInvProductKey(r.model||r.product);if(key)sold[key]=(sold[key]||0)+mgNum(r.qty);});
+  const products=Object.values(ageBy).map(p=>{const key=mgInvProductKey(p.name);const matched=Object.prototype.hasOwnProperty.call(sold,key);return {...p,sold:matched?sold[key]:null};}).sort((a,b)=>b.max-a.max||b.qty-a.qty);
   const matchedImeis=aged.filter(r=>active.some(s=>String(s.Imei||'')===String(r.Imei||''))).length;
-  const pct=total?aged.length/retail*100:0;
+  const pct=retail?aged.length/retail*100:0;
   const card=(label,value,sub)=>'<div class="rounded-xl border border-slate-200 bg-white p-3"><div class="text-[11px] text-slate-500">'+label+'</div><div class="text-2xl font-extrabold text-slate-900 mt-1">'+value+'</div><div class="text-[11px] text-slate-500 mt-1">'+sub+'</div></div>';
   root.innerHTML=
     '<div class="grid grid-cols-2 xl:grid-cols-4 gap-3">'+
@@ -73,7 +74,7 @@ function mgResolveStaff(v){const raw=String(v||'').trim();if(!raw)return'Chưa x
 function mgIsEffectiveCenter(r){const s=mgHeaderKey(r?.status||'');return s.includes('hieu luc')&&!/(^| )(khong|het|vo|cho|chua|pending|expired|invalid|not)( |$)/.test(s);}
 function mgFiltered(src){const a=src==='CENTER'?currentData.centerRecords:currentData.gcsmRecords,from=document.getElementById('dashFrom').value,to=document.getElementById('dashTo').value,staff=document.getElementById('dashStaff').value;return a.filter(r=>{if(src==='CENTER'&&!mgIsEffectiveCenter(r))return false;const d=String(r.date||r.time||'').slice(0,10);if((from||to)&&!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;if(from&&d<from)return false;if(to&&d>to)return false;if(staff!=='ALL'){const n=src==='CENTER'?mgResolveStaff(r.kpi_staff||r.creator):mgResolveStaff(r.creator);if(mgNorm(n)!==mgNorm(staff))return false;}return true;});}
 function mgPersist(){try{localStorage.setItem('oppo_shop_dashboard_latest_data_v1',JSON.stringify(currentData));if(typeof updateStorageBadge==='function')updateStorageBadge(true);return true;}catch(e){return false;}}
-function mgRecalculateActuals(){if(!currentData||!Array.isArray(currentData.categories))return;const rows=[...mgFiltered('CENTER'),...mgFiltered('GCSM')],totals={};rows.forEach(r=>{const key=mgHeaderKey(r.type||r.category||'');if(key)totals[key]=(totals[key]||0)+(Number(r.points)||0);});currentData.categories.forEach(c=>{const key=mgHeaderKey(c.key||c.name||'');c.actual=key==='total'?rows.reduce((s,r)=>s+(Number(r.points)||0),0):(totals[key]||0);});}
+function mgRecalculateActuals(){if(!currentData||!Array.isArray(currentData.categories))return;const rows=[...mgFilteredAllStaff('CENTER'),...mgFilteredAllStaff('GCSM')],totals={};rows.forEach(r=>{const key=mgHeaderKey(r.type||r.category||'');if(key)totals[key]=(totals[key]||0)+(Number(r.points)||0);});currentData.categories.forEach(c=>{const key=mgHeaderKey(c.key||c.name||'');c.actual=key==='total'?rows.reduce((s,r)=>s+(Number(r.points)||0),0):(totals[key]||0);});}
 function mgApplyTargets(){
   try{mgTargets=JSON.parse(localStorage.getItem(MG_TARGET_KEY)||'{}');}catch(e){mgTargets={};}
   const file=currentData.meta?.fileName||'default';
@@ -174,7 +175,7 @@ function mgRenderOverviewInsights(){
     const c=behind[0],gap=Number(c.target)-Number(c.actual),pct=Number(c.actual)/Number(c.target),perDay=remaining>0?gap/remaining:gap;
     items.push({level:pct<.8?'high':'warn',title:'Ưu tiên kéo nhóm '+c.name,body:'Đạt '+mgPct(pct)+', còn thiếu '+mgFmt(gap)+' điểm'+(remaining>0?' (cần '+mgFmt(perDay)+' điểm/ngày).':'.'),action:'Tập trung tư vấn đúng nhu cầu ở nhóm '+c.name+', đặt mục tiêu theo ca/ngày và rà soát đơn phát sinh để không bỏ sót điểm.'});
   } else if(!behind.length) items.push({level:'good',title:'Các nhóm hàng đều đạt Target',body:'Không ghi nhận nhóm hàng nào đang dưới chỉ tiêu.',action:'Duy trì độ phủ sản phẩm, tiếp tục bán kèm phụ kiện và gói dịch vụ phù hợp.'});
-  const center=mgFiltered('CENTER').filter(mgIsCenterSales),gcsm=mgFiltered('GCSM');
+  const center=mgFilteredAllStaff('CENTER'),gcsm=mgFilteredAllStaff('GCSM');
   const staffMap=new Map();
   const add=(name,points)=>{const resolved=mgResolveStaff(name),key=mgNorm(resolved);if(!key)return;const x=staffMap.get(key)||{name:resolved,points:0,orders:0};x.points+=Number(points)||0;x.orders++;staffMap.set(key,x);};
   center.forEach(r=>add(r.kpi_staff||r.creator,r.points));gcsm.forEach(r=>add(r.creator,r.points));
