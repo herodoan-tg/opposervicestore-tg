@@ -319,7 +319,8 @@ function mgExportExcel(){
       '• Bảng đánh giá KPI tháng: chưa cập nhật dữ liệu nguồn.',
       '• Năng suất cá nhân và vận hành dịch vụ: chưa cập nhật dữ liệu nguồn.',
       '• Các mục trên không được đưa vào phép tính hoặc nhận định của báo cáo.',
-      '','Nguồn: Giao dịch Center SO / GCSM SO và Rule.csv theo bộ lọc hiện tại.');
+      '','Nguồn: Giao dịch Center SO / GCSM SO và Rule.csv theo bộ lọc hiện tại.'
+    ];
     const report=lines.join('\n'),notify=msg=>{if(typeof showToast==='function')showToast(msg);else alert(msg);};
     const fallback=()=>{
       const wrap=document.createElement('div');wrap.id='mgCopyFallback';wrap.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:20px';
