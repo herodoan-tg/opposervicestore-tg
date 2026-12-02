@@ -16,20 +16,45 @@ Dashboard quản trị bán hàng, điểm KPI, tồn kho và hiệu suất nhâ
 - **GCSM SO:** chỉ tính đơn có trạng thái `Completed`; điểm được xác định theo `Rule.csv`.
 - **KPI cửa hàng:** không bị thay đổi khi chọn lọc một nhân viên. Bộ lọc nhân viên chỉ áp dụng cho các bảng phân tích chi tiết.
 - **Doanh thu:** ưu tiên doanh thu bán lẻ của Center SO và giá bán lẻ của GCSM SO; không cộng lẫn với số phải thu.
-- **Tồn kho:** lấy từ `Tồn kho Center.csv` và `Tồn kho trên 60 day.csv`; doanh số đối chiếu dùng cả hai nguồn giao dịch hợp lệ. Việc ghép model dựa trên tên sản phẩm đã chuẩn hóa, vì vậy các tên không tương đồng vẫn cần được rà soát.
-- **Upload:** sử dụng hai ô riêng biệt cho Center SO và GCSM SO. Không dùng file Tổng Hợp Sale cũ để tránh ghi đè chéo dữ liệu.
+- **Tồn kho:** lấy từ `Tồn kho Center.csv` và `Tồn kho trên 60 day.csv`; doanh số đối chiếu dùng cả hai nguồn giao dịch hợp lệ.
+- **Upload:** sử dụng hai ô riêng biệt cho Center SO và GCSM SO. Mỗi lần upload sẽ thay thế dữ liệu của đúng nguồn đó, không ghi đè nguồn còn lại.
 
-## Đồng bộ và phân quyền
+## Đồng bộ dữ liệu công khai
 
-Website dùng Supabase để chia sẻ trạng thái dashboard giữa các thiết bị:
+- Không yêu cầu đăng nhập, không có vai trò Admin / Member.
+- Mọi người truy cập website đều có thể upload hai file Center SO và GCSM SO, điều chỉnh Target và theo dõi dữ liệu chung.
+- Dữ liệu và Target được lưu trên Supabase; các thiết bị đang mở website nhận cập nhật realtime.
+- Bất kỳ người dùng nào cũng có thể cập nhật hoặc ghi đè dữ liệu chung. Chỉ chia sẻ website với những người được phép thao tác dữ liệu.
+- Quyền đọc/ghi công khai được giới hạn ở bảng `dashboard_state`; không đưa Service Role Key vào mã nguồn công khai.
 
-- Bảng `dashboard_state`: lưu dữ liệu Center SO, GCSM SO, Target và thời điểm cập nhật.
-- Bảng `dashboard_profiles`: xác định quyền `admin` hoặc `member`.
-- **Admin:** được upload hai nguồn dữ liệu và điều chỉnh Target.
-- **Member / khách xem:** chỉ xem, lọc và xuất báo cáo; không được upload hoặc thay đổi Target.
-- RLS trên Supabase là lớp bảo vệ cuối cùng; việc ẩn/khóa nút trên giao diện không thay thế chính sách RLS.
+## Thiết lập Supabase một lần
 
-Ứng dụng dùng Supabase Publishable Key ở phía trình duyệt. Không đưa Service Role Key vào mã nguồn công khai.
+Sau khi bật chế độ upload công khai, cần chạy SQL cấp quyền cho `anon` và `authenticated` trên bảng `dashboard_state` trong Supabase SQL Editor:
+
+```sql
+GRANT SELECT, INSERT, UPDATE ON TABLE public.dashboard_state TO anon, authenticated;
+
+CREATE POLICY "dashboard_state_public_read"
+ON public.dashboard_state
+FOR SELECT
+TO anon, authenticated
+USING (true);
+
+CREATE POLICY "dashboard_state_public_insert"
+ON public.dashboard_state
+FOR INSERT
+TO anon, authenticated
+WITH CHECK (true);
+
+CREATE POLICY "dashboard_state_public_update"
+ON public.dashboard_state
+FOR UPDATE
+TO anon, authenticated
+USING (true)
+WITH CHECK (true);
+```
+
+Các policy trên cho phép khách truy cập đọc và ghi dòng trạng thái dashboard có RLS bật. Không cấp quyền DELETE. Nếu project đã có policy cùng tên, không chạy tạo trùng; kiểm tra và cập nhật policy hiện hữu.
 
 ## Triển khai
 
@@ -41,6 +66,5 @@ Sau khi cập nhật mã nguồn, GitHub Pages cần một khoảng thời gian 
 
 ## Lưu ý vận hành
 
-- Cần đăng nhập để xác định vai trò tài khoản. Tài khoản phải có `role = admin` trong `dashboard_profiles` mới được upload và chỉnh Target.
-- Nếu chưa có bản ghi `dashboard_state` với `id = main`, Admin đầu tiên có thể khởi tạo trạng thái chung bằng dữ liệu dashboard hiện tại.
+- Nếu chưa có dòng `dashboard_state.id = 'main'`, lần upload đầu tiên sẽ tạo dữ liệu chung.
 - Dữ liệu tồn kho hiện là CSV tĩnh trên GitHub; cần cập nhật file tồn kho trên repository khi có báo cáo mới.
