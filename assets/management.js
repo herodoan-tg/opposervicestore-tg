@@ -348,8 +348,6 @@ function mgExportExcel(){
      const center=mgFiltered('CENTER').filter(mgIsCenterSales);
      const gcsm=mgFiltered('GCSM'),sum=(a,k)=>a.reduce((v,r)=>v+(Number(r[k])||0),0);
      const centerRevenue=center.reduce((v,r)=>v+(Number(r.receivable)||Number(r.retail_revenue)||0),0),gcsmRevenue=sum(gcsm,'retail_price');
-     const from=document.getElementById('dashFrom').value,to=document.getElementById('dashTo').value,staff=document.getElementById('dashStaff').value;
-     const range=from||to?(from||'đầu kỳ')+' → '+(to||'hiện tại'):'Toàn bộ thời gian trong dữ liệu';
      const pct=v=>(Number(v||0)*100).toFixed(1)+'%';
      const tracked=cats.filter(x=>x.key!=='TOTAL'&&Number(x.target)>0);
      const good=tracked.filter(x=>Number(x.actual)>=Number(x.target)).sort((a,b)=>(Number(b.actual)/Number(b.target))-(Number(a.actual)/Number(a.target)));
@@ -368,9 +366,7 @@ function mgExportExcel(){
        '',
        '🛠️ CÁC HẠNG MỤC CẦN CẢI THIỆN',
        ...categoryLines(improve),
-       '',
-       '🗓️ Phạm vi: '+range,
-       '👤 Nhân viên: '+(staff==='ALL'?'Tất cả nhân viên':staff)
+       ''
      ];
      const report=lines.join('\n'),notify=msg=>{if(typeof showToast==='function')showToast(msg);else alert(msg);};
      const fallback=()=>{
