@@ -99,9 +99,12 @@ function mgRenderStaff(){const m=new Map(),add=(n,s,p,v)=>{n=mgResolveStaff(n);c
 
 function mgRenderStaffAssessment(){
   const root=document.getElementById('mgStaffAssessment');if(!root||!currentData)return;
+  const staffSelect=document.getElementById('dashStaff'),selectedStaff=staffSelect?.value||'ALL';
+  if(staffSelect)staffSelect.value='ALL';
   const rows=[];
   mgFiltered('CENTER').filter(mgIsCenterSales).forEach(r=>rows.push({name:mgResolveStaff(r.kpi_staff||r.creator),source:'CENTER',points:Number(r.points)||0,revenue:Number(r.receivable||r.retail_revenue)||0,qty:Number(r.qty)||0,product:r.model||r.product||'Chưa rõ',category:r.type||r.category||'Khác'}));
   mgFiltered('GCSM').forEach(r=>rows.push({name:mgResolveStaff(r.creator),source:'GCSM',points:Number(r.points)||0,revenue:Number(r.retail_price)||0,qty:Number(r.qty)||0,product:r.product||r.model||'Chưa rõ',category:r.type||r.category||'Khác'}));
+  if(staffSelect)staffSelect.value=selectedStaff;
   const map=new Map();
   rows.forEach(r=>{
     const key=mgNorm(r.name);if(!key)return;
@@ -112,26 +115,28 @@ function mgRenderStaffAssessment(){
     const p=x.products.get(r.product)||{points:0,qty:0};p.points+=r.points;p.qty+=r.qty;x.products.set(r.product,p);
     map.set(key,x);
   });
-  const staff=[...map.values()].sort((a,b)=>b.points-a.points||b.revenue-a.revenue);
-  const teamPoints=staff.reduce((s,x)=>s+x.points,0),teamRevenue=staff.reduce((s,x)=>s+x.revenue,0);
+  const allStaff=[...map.values()].sort((a,b)=>b.points-a.points||b.revenue-a.revenue);
+  const staff=selectedStaff==='ALL'?allStaff:allStaff.filter(x=>mgNorm(x.name)===mgNorm(selectedStaff));
+  const teamPoints=allStaff.reduce((s,x)=>s+x.points,0),teamRevenue=allStaff.reduce((s,x)=>s+x.revenue,0);
   if(!staff.length){root.innerHTML='<div class="rounded-xl border border-dashed border-slate-200 p-5 text-sm text-slate-500 text-center">Chưa có giao dịch phù hợp để đánh giá. Hãy kiểm tra bộ lọc hoặc upload Center SO / GCSM SO.</div>';return;}
-  const cards=staff.map((x,i)=>{
+  const cards=staff.map(x=>{
+    const i=allStaff.indexOf(x);
     const share=teamPoints?x.points/teamPoints:0,revShare=teamRevenue?x.revenue/teamRevenue:0;
     const topCat=[...x.categories.entries()].sort((a,b)=>b[1].points-a[1].points)[0];
     const weakCats=[...currentData.categories].filter(c=>c.key!=='TOTAL'&&Number(c.target)>0).map(c=>{const norm=mgNorm(c.key+' '+c.name);const found=[...x.categories.entries()].find(([name])=>mgNorm(name)===mgNorm(c.name)||mgNorm(name)===mgNorm(c.key));return {name:c.name,points:found?found[1].points:0};}).sort((a,b)=>a.points-b.points);
     const strongest=topCat?topCat[0]:'Chưa xác định';
     const weakest=weakCats.find(c=>c.points===0)||weakCats[0];
-    const rank=i===0?'Dẫn đầu':i<Math.max(2,Math.ceil(staff.length/3))?'Nhóm khá':'Cần cải thiện';
+    const rank=i===0?'Dẫn đầu':i<Math.max(2,Math.ceil(allStaff.length/3))?'Nhóm khá':'Cần cải thiện';
     let verdict,plan;
     if(i===0&&share>=.25){verdict='Nhân sự dẫn đầu';plan=['Duy trì nhịp bán và chia sẻ cách tư vấn / chốt đơn hiệu quả cho đội nhóm.','Tiếp tục khai thác nhóm '+strongest+' nhưng mở rộng thêm nhóm hàng khác để cân bằng điểm.','Theo dõi doanh thu và chất lượng từng giao dịch; duy trì chăm sóc sau bán.'];}
     else if(x.points===0){verdict='Chưa phát sinh điểm';plan=['Rà soát các giao dịch chưa ghi nhận điểm và kiểm tra thông tin người lên đơn.','Chủ động tiếp cận khách, khai thác nhu cầu Phone, IoT và phụ kiện phù hợp.','Trưởng ca hỗ trợ thực hành tư vấn và theo dõi kết quả theo ngày.'];}
-    else if(share<.1||i>=Math.ceil(staff.length*.67)){verdict='Cần tăng tốc';plan=['Tăng số lượt tiếp cận và theo sát khách có nhu cầu; đặt mục tiêu giao dịch mỗi ca.','Ưu tiên cải thiện nhóm '+(weakest?weakest.name:'đang có điểm thấp')+'; chủ động giới thiệu giải pháp phù hợp, không bán ép.','Rà soát kết quả cuối ngày, tìm nguyên nhân đơn chưa chốt và xin hỗ trợ xử lý tình huống.'];}
+    else if(share<.1||i>=Math.ceil(allStaff.length*.67)){verdict='Cần tăng tốc';plan=['Tăng số lượt tiếp cận và theo sát khách có nhu cầu; đặt mục tiêu giao dịch mỗi ca.','Ưu tiên cải thiện nhóm '+(weakest?weakest.name:'đang có điểm thấp')+'; chủ động giới thiệu giải pháp phù hợp, không bán ép.','Rà soát kết quả cuối ngày, tìm nguyên nhân đơn chưa chốt và xin hỗ trợ xử lý tình huống.'];}
     else {verdict='Đang có đóng góp tốt';plan=['Duy trì hiệu suất hiện tại và nâng tỷ lệ chuyển đổi từ khách tư vấn sang giao dịch.','Tập trung phát triển thêm nhóm '+(weakest?weakest.name:strongest)+' để tăng độ đa dạng doanh số và điểm.','Tận dụng sản phẩm bán tốt để tư vấn phụ kiện / IoT phù hợp, tăng giá trị đơn hàng.'];}
     const topProducts=[...x.products.entries()].sort((a,b)=>b[1].qty-a[1].qty).slice(0,2).map(([n])=>n);
     const topProductText=topProducts.length?topProducts.map(mgEsc).join(' • '):'Chưa có sản phẩm nổi bật';
     return '<article class="rounded-xl border border-slate-200 overflow-hidden">'+
       '<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 bg-slate-50 px-4 py-3 border-b border-slate-100">'+
-      '<div><div class="font-bold text-sm text-slate-900">'+(i+1)+'. '+mgEsc(x.name)+'</div><div class="text-[11px] text-slate-500 mt-0.5">Xếp hạng '+(i+1)+'/'+staff.length+' • '+mgEsc(rank)+' • '+mgEsc(verdict)+'</div></div>'+
+      '<div><div class="font-bold text-sm text-slate-900">'+(i+1)+'. '+mgEsc(x.name)+'</div><div class="text-[11px] text-slate-500 mt-0.5">Xếp hạng '+(i+1)+'/'+allStaff.length+' • '+mgEsc(rank)+' • '+mgEsc(verdict)+'</div></div>'+
       '<div class="text-sm font-extrabold text-emerald-700">'+mgFmt(x.points)+' điểm <span class="text-xs font-medium text-slate-500">('+mgPct(share)+' tổng điểm đội nhóm)</span></div></div>'+
       '<div class="grid grid-cols-2 lg:grid-cols-5 gap-2 p-3">'+
       [['Center SO',mgFmt(x.centerPoints)+' điểm'],['GCSM SO',mgFmt(x.gcsmPoints)+' điểm'],['Doanh thu',mgMoney(x.revenue)],['Giao dịch',mgFmt(x.orders)],['Số lượng',mgFmt(x.qty)+' sản phẩm']].map(z=>'<div class="rounded-lg bg-white border border-slate-100 p-2"><div class="text-[10px] text-slate-500">'+z[0]+'</div><div class="text-xs font-bold text-slate-800 mt-1">'+z[1]+'</div></div>').join('')+
