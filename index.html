@@ -101,9 +101,6 @@
         <button data-tab="sales" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="trending-up" class="w-4 h-4"></i> Doanh Số & Sản Phẩm
         </button>
-        <button data-tab="staff" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
-          <i data-lucide="users" class="w-4 h-4"></i> Năng Suất & Nhân Viên
-        </button>
         <button data-tab="transactions" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="table" class="w-4 h-4"></i> Chi Tiết Đơn Hàng
         </button>
@@ -268,47 +265,7 @@
 
 
 
-    <!-- TAB 3: STAFF PRODUCTIVITY -->
-    <section id="tab-staff" class="tab-content hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-base font-bold text-slate-900 mb-1">Đóng Góp Doanh Số & Điểm Bán Hàng Theo Nhân Sự</h3>
-          <p class="text-xs text-slate-500 mb-4">Tổng hợp từ Center SO & GCSM SO theo người lên đơn / KPI</p>
-          <div class="relative h-[280px]">
-            <canvas id="staffSalesChart"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- Detailed Productivity Table -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <h3 class="text-base font-bold text-slate-900 mb-1">Bảng Chi Tiết Năng Suất Cá Nhân</h3>
-        <p class="text-xs text-slate-500 mb-4">Số liệu chi tiết từ bảng Năng Suất Cá Nhân trong báo cáo</p>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-slate-50">
-                <th class="py-3 px-3">Mã KT</th>
-                <th class="py-3 px-3">Họ và Tên</th>
-                <th class="py-3 px-3">Khu vực</th>
-                <th class="py-3 px-3 text-right">Find Gập (*2)</th>
-                <th class="py-3 px-3 text-right">Máy thẳng</th>
-                <th class="py-3 px-3 text-right">Sửa chữa (*1)</th>
-                <th class="py-3 px-3 text-right">DV Cộng thêm (*0.5)</th>
-                <th class="py-3 px-3 text-right">SO Find N</th>
-                <th class="py-3 px-3 text-right">SO Thường</th>
-                <th class="py-3 px-3 text-right font-bold text-emerald-700">Tổng Volume</th>
-              </tr>
-            </thead>
-            <tbody id="staffTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-
-
-    <!-- TAB 4: TRANSACTIONS EXPLORER -->
+    <!-- TAB: TRANSACTIONS EXPLORER -->
     <section id="tab-transactions" class="tab-content hidden space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
