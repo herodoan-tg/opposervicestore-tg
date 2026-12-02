@@ -70,7 +70,7 @@
   function validData(data){return !!(data&&Array.isArray(data.categories)&&Array.isArray(data.centerRecords)&&Array.isArray(data.gcsmRecords));}
   async function applyRemoteState(row){
     if(!row||!validData(row.data))return false;
-    window.currentData=row.data;
+    currentData=row.data;
     try{localStorage.setItem(DATA_KEY,JSON.stringify(row.data));if(row.targets)localStorage.setItem(TARGET_KEY,JSON.stringify(row.targets));else localStorage.removeItem(TARGET_KEY);}catch(e){}
     remoteReady=true;
     if(typeof window.renderAll==='function')window.renderAll();
@@ -95,10 +95,10 @@
     if(remoteReady===false)await loadSharedState();
   }
   async function saveNow(){
-    if(!pending||role!=='admin'||!session||!window.currentData||saving)return;
+    if(!pending||role!=='admin'||!session||!currentData||saving)return;
     pending=false;saving=true;status('Đang đồng bộ…');
     let targets={};try{targets=JSON.parse(localStorage.getItem(TARGET_KEY)||'{}');}catch(e){}
-    const payload={id:'main',data:window.currentData,targets,updated_at:new Date().toISOString(),updated_by:session.user.id,client_id:clientId};
+    const payload={id:'main',data:currentData,targets,updated_at:new Date().toISOString(),updated_by:session.user.id,client_id:clientId};
     const {error}=await client.from(STATE_TABLE).upsert(payload,{onConflict:'id'});
     saving=false;
     if(error){status('Đồng bộ thất bại','bad');console.error('Supabase write:',error);if(typeof window.showToast==='function')window.showToast('Không đồng bộ được dữ liệu chung: '+error.message,'error');return;}
