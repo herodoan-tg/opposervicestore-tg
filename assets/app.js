@@ -372,7 +372,7 @@ function renderHeroCards() {
 
   // Calculate total retail revenue from Center SO (Xuất bán + Hiệu lực) & GCSM paid
   const centerRev = currentData.centerRecords
-    .filter(r => r.export_type.toLowerCase().includes('bán') && r.status.toLowerCase().includes('hiệu lực'))
+    .filter(r => typeof mgIsEffectiveCenter === 'function' ? mgIsEffectiveCenter(r) : (r.export_type.toLowerCase().includes('bán') && r.status.toLowerCase().includes('hiệu lực')))
     .reduce((sum, r) => sum + (r.receivable || r.retail_revenue || 0), 0);
   const gcsmRev = currentData.gcsmRecords.reduce((sum, r) => sum + (r.retail_price || 0), 0);
   const totalRevenue = centerRev + gcsmRev;
