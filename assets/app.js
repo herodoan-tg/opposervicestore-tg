@@ -114,6 +114,7 @@ function setupEventListeners() {
     currentData = JSON.parse(JSON.stringify(window.DEFAULT_SHOP_DATA));
     updateStorageBadge(false);
     renderAll();
+    if (window.oppoDashboardSync) window.oppoDashboardSync.queueSave();
     showToast('Đã khôi phục về dữ liệu mặc định ban đầu.');
   });
 
@@ -126,7 +127,8 @@ function setupEventListeners() {
 
 // Parse Uploaded Excel File using SheetJS
 function handleExcelFile(file) {
-  if (window.oppoDashboardSync && !window.oppoDashboardSync.canUpload()) { showToast('Chỉ tài khoản Admin được upload dữ liệu. Vui lòng dùng hai ô upload Center SO / GCSM SO.', 'error'); return; }
+  showToast('Dashboard hiện nhận dữ liệu qua 2 file riêng biệt: Center SO và GCSM SO. Vui lòng dùng đúng ô upload để tránh ghi đè chéo dữ liệu.', 'info');
+  return;
   const reader = new FileReader();
   reader.onload = (e) => {
     try {
