@@ -28,7 +28,7 @@ function mgLoadInventory(){
   }).catch(e=>{mgInventoryError=e.message||'Lỗi tải dữ liệu tồn kho';mgInventoryPromise=null;throw e;});
   return mgInventoryPromise;
 }
-function mgInvProductKey(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ');}
+function mgInvProductKey(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
 function mgRenderInventory(){
   const root=document.getElementById('mgInventoryPanel');if(!root||!currentData)return;
   if(!mgInventory){root.innerHTML='<div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">'+(mgInventoryError?mgEsc(mgInventoryError):'Đang tải dữ liệu tồn kho từ GitHub…')+'</div>';if(!mgInventoryError)mgLoadInventory().then(()=>mgRenderInventory()).catch(()=>mgRenderInventory());return;}
@@ -74,7 +74,7 @@ function mgResolveStaff(v){const raw=String(v||'').trim();if(!raw)return'Chưa x
 function mgIsEffectiveCenter(r){const s=mgHeaderKey(r?.status||'');return s.includes('hieu luc')&&!/(^| )(khong|het|vo|cho|chua|pending|expired|invalid|not)( |$)/.test(s);}
 function mgIsCenterSales(r){const type=mgHeaderKey(r?.export_type||'');return mgIsEffectiveCenter(r)&&(!type||type.includes('ban'));}
 function mgIsEligibleGcsm(r){return mgHeaderKey(r?.status||'')==='completed';}
-function mgDateAndStaffFilter(rows,src,includeStaff=true){const from=document.getElementById('dashFrom')?.value||'',to=document.getElementById('dashTo')?.value||'',staff=includeStaff?(document.getElementById('dashStaff')?.value||'ALL'):'ALL';return rows.filter(r=>{if(src==='CENTER'?!mgIsCenterSales(r):!mgIsEligibleGcsm(r))return false;const d=String(r.date||r.time||'').slice(0,10);if((from||to)&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(d))return false;if(from&&d<from)return false;if(to&&d>to)return false;if(staff!=='ALL'){const n=src==='CENTER'?mgResolveStaff(r.kpi_staff||r.creator):mgResolveStaff(r.creator);if(mgNorm(n)!==mgNorm(staff))return false;}return true;});}
+function mgDateAndStaffFilter(rows,src,includeStaff=true){const from=document.getElementById('dashFrom')?.value||'',to=document.getElementById('dashTo')?.value||'',staff=includeStaff?(document.getElementById('dashStaff')?.value||'ALL'):'ALL';return rows.filter(r=>{if(src==='CENTER'?!mgIsCenterSales(r):!mgIsEligibleGcsm(r))return false;const d=String(r.date||r.time||'').slice(0,10);if((from||to)&&!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;if(from&&d<from)return false;if(to&&d>to)return false;if(staff!=='ALL'){const n=src==='CENTER'?mgResolveStaff(r.kpi_staff||r.creator):mgResolveStaff(r.creator);if(mgNorm(n)!==mgNorm(staff))return false;}return true;});}
 function mgFiltered(src){const rows=src==='CENTER'?currentData.centerRecords:currentData.gcsmRecords;return mgDateAndStaffFilter(rows,src,true);}
 function mgFilteredAllStaff(src){const rows=src==='CENTER'?currentData.centerRecords:currentData.gcsmRecords;return mgDateAndStaffFilter(rows,src,false);}
 function mgPersist(){try{localStorage.setItem('oppo_shop_dashboard_latest_data_v1',JSON.stringify(currentData));if(typeof updateStorageBadge==='function')updateStorageBadge(true);return true;}catch(e){return false;}}
