@@ -349,7 +349,6 @@ function renderAll() {
   renderServiceMiniStats();
   renderCharts();
   renderTopProducts();
-  renderKlDlBox();
   renderStaffTable();
   populateTransactionFilters();
   renderTransactionsTable();
@@ -399,15 +398,7 @@ function renderHeroCards() {
       icon: 'banknote',
       iconBg: 'bg-indigo-50 text-indigo-600'
     },
-    {
-      title: 'NĂNG SUẤT SERVICE (VOLUME)',
-      value: 'Chưa cập nhật',
-      sub: 'Đang chờ dữ liệu năng suất và vận hành dịch vụ',
-      badge: 'Chờ dữ liệu',
-      badgeColor: 'bg-teal-100 text-teal-800',
-      icon: 'wrench',
-      iconBg: 'bg-teal-50 text-teal-600'
-    }
+
   ];
 
   document.getElementById('heroKpiCards').innerHTML = cards.map(c => `
@@ -639,26 +630,6 @@ function renderCharts() {
     }
   });
 
-  // 4. KL-DL Chart
-  destroyChart('klDlChart');
-  charts['klDlChart'] = new Chart(document.getElementById('klDlChart'), {
-    type: 'pie',
-    data: {
-      labels: ['Khách lẻ (KL)', 'Đại lý (DL_KA)'],
-      datasets: [{
-        data: [currentData.klDl.khach_le, currentData.klDl.dl_ka],
-        backgroundColor: ['#059669', '#3b82f6'],
-        borderWidth: 2,
-        borderColor: '#ffffff'
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { position: 'right', labels: { usePointStyle: true } } }
-    }
-  });
-
   // 5. Staff Productivity Chart is deferred until its source data is uploaded.
   destroyChart('staffProductivityChart');
 
@@ -728,17 +699,6 @@ function renderTopProducts() {
       <td class="py-2.5 pl-2 text-right font-bold text-emerald-700">${fmtNumber(p.points)}</td>
     </tr>
   `).join('');
-}
-
-function renderKlDlBox() {
-  const kl = currentData.klDl;
-  document.getElementById('klDlDetailsBox').innerHTML = `
-    <div class="flex justify-between"><span>Khách lẻ (KL):</span><strong>${fmtNumber(kl.khach_le)} lượt (${fmtPercent(kl.pct_khach_le)})</strong></div>
-    <div class="flex justify-between"><span>Đại lý (DL_KA):</span><strong>${fmtNumber(kl.dl_ka)} lượt (${fmtPercent(kl.pct_dl_ka)})</strong></div>
-    <div class="border-t border-slate-200 my-1.5"></div>
-    <div class="flex justify-between"><span>Miếng dán phiếu CR / SO:</span><strong>${fmtNumber(kl.md_cr)} / ${fmtNumber(kl.md_so)}</strong></div>
-    <div class="flex justify-between"><span>MDCL phiếu SO:</span><strong>${fmtNumber(kl.mdcl_so)} (Tỷ lệ: ${fmtPercent(kl.ty_le_md)})</strong></div>
-  `;
 }
 
 function renderStaffTable() {
