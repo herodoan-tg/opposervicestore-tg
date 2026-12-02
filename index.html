@@ -42,28 +42,28 @@
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between py-3.5 gap-3.5">
         <!-- Brand & Shop Title -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-emerald-900/15 ring-1 ring-emerald-500/20">
             OP
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 id="shopTitle" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 id="shopTitle" class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
                 OPPO Experience & Service Store Tiền Giang
               </h1>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Live Dashboard
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-100">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live Dashboard
               </span>
             </div>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-0.5">
-              <span class="flex items-center gap-1">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
-                <span id="currentFileName">Tiền Giang - Tổng Hợp Sale V1.4 - T11.xlsx</span>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-500 mt-1">
+              <span class="inline-flex items-center gap-1.5 min-w-0">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i>
+                <span id="currentFileName" class="truncate">Tiền Giang - Tổng Hợp Sale V1.4 - T11.xlsx</span>
               </span>
-              <span>•</span>
-              <span class="flex items-center gap-1">
+              <span class="hidden sm:inline text-slate-300">|</span>
+              <span class="inline-flex items-center gap-1.5">
                 <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
                 <span id="lastUpdatedText">Dữ liệu mặc định (T11/2026)</span>
               </span>
@@ -71,22 +71,37 @@
           </div>
         </div>
 
-        <!-- Upload & Storage Controls -->
-        <div class="flex flex-wrap items-center gap-2">
-          <label for="mgGcsmFile" class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-            <span>Upload GCSM SO</span>
-            <input id="mgGcsmFile" type="file" accept=".xlsx,.xls" class="hidden" />
-          </label>
-          <span id="mgGcsmStatus" class="text-[10px] text-slate-500 max-w-28 truncate" title="Trạng thái upload GCSM">Chưa tải GCSM</span>
-          <label for="mgCenterFile" class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
-            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-            <span>Upload Center SO</span>
-            <input id="mgCenterFile" type="file" accept=".xlsx,.xls" class="hidden" />
-          </label>
-          <span id="mgCenterStatus" class="text-[10px] text-slate-500 max-w-28 truncate" title="Trạng thái upload Center SO">Chưa tải Center SO</span>
+        <!-- Compact Upload Controls -->
+        <div class="flex flex-wrap items-stretch gap-2 xl:justify-end">
+          <div class="min-w-[190px] flex-1 sm:flex-none rounded-xl border border-violet-100 bg-violet-50/70 px-3 py-2 hover:border-violet-200 hover:bg-violet-50 transition">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-violet-700">
+                <i data-lucide="layers" class="w-3.5 h-3.5"></i> GCSM SO
+              </span>
+              <span id="mgGcsmStatus" class="text-[10px] text-slate-500 max-w-24 truncate" title="Trạng thái upload GCSM">Chưa tải file</span>
+            </div>
+            <label for="mgGcsmFile" class="cursor-pointer inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-white border border-violet-200 px-3 py-1.5 text-xs font-bold text-violet-700 hover:bg-violet-600 hover:text-white hover:border-violet-600 transition shadow-sm">
+              <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+              <span>Chọn file Excel</span>
+              <input id="mgGcsmFile" type="file" accept=".xlsx,.xls" class="hidden" />
+            </label>
+          </div>
 
-          <button id="resetStorageBtn" title="Khôi phục về dữ liệu gốc ban đầu" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-300 hover:border-rose-200 text-xs sm:text-sm font-medium transition">
+          <div class="min-w-[190px] flex-1 sm:flex-none rounded-xl border border-blue-100 bg-blue-50/70 px-3 py-2 hover:border-blue-200 hover:bg-blue-50 transition">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-700">
+                <i data-lucide="store" class="w-3.5 h-3.5"></i> Center SO
+              </span>
+              <span id="mgCenterStatus" class="text-[10px] text-slate-500 max-w-24 truncate" title="Trạng thái upload Center SO">Chưa tải file</span>
+            </div>
+            <label for="mgCenterFile" class="cursor-pointer inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-white border border-blue-200 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition shadow-sm">
+              <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+              <span>Chọn file Excel</span>
+              <input id="mgCenterFile" type="file" accept=".xlsx,.xls" class="hidden" />
+            </label>
+          </div>
+
+          <button id="resetStorageBtn" title="Khôi phục về dữ liệu gốc ban đầu" class="self-center inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 hover:border-rose-200 text-xs font-semibold transition">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Dữ liệu gốc</span>
           </button>
