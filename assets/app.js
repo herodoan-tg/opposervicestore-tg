@@ -340,8 +340,9 @@ function renderAll() {
   document.getElementById('shopTitle').textContent = currentData.meta.shopName || 'OPPO Experience & Service Store';
   document.getElementById('currentFileName').textContent = currentData.meta.fileName || 'Báo cáo Sale.xlsx';
   document.getElementById('lastUpdatedText').textContent = currentData.meta.uploadedAt || '';
-  const effectiveCenterCount = typeof mgIsEffectiveCenter === 'function' ? currentData.centerRecords.filter(mgIsEffectiveCenter).length : currentData.centerRecords.length;
-  document.getElementById('recordCountSummary').textContent = `${currentData.gcsmRecords.length} dòng GCSM SO • ${effectiveCenterCount} đơn Center SO hiệu lực`;
+  const effectiveCenterCount = typeof mgIsCenterSales === 'function' ? currentData.centerRecords.filter(mgIsCenterSales).length : currentData.centerRecords.length;
+  const completedGcsmCount = typeof mgIsEligibleGcsm === 'function' ? currentData.gcsmRecords.filter(mgIsEligibleGcsm).length : currentData.gcsmRecords.length;
+  document.getElementById('recordCountSummary').textContent = `${completedGcsmCount} giao dịch GCSM SO hoàn tất • ${effectiveCenterCount} đơn Center SO hiệu lực`;
 
   renderHeroCards();
   renderCategoryGrid();
@@ -361,9 +362,11 @@ function renderHeroCards() {
 
   // Calculate total retail revenue from Center SO (Xuất bán + Hiệu lực) & GCSM paid
   const centerRev = currentData.centerRecords
-    .filter(r => typeof mgIsEffectiveCenter === 'function' ? mgIsEffectiveCenter(r) : (r.export_type.toLowerCase().includes('bán') && r.status.toLowerCase().includes('hiệu lực')))
-    .reduce((sum, r) => sum + (r.receivable || r.retail_revenue || 0), 0);
-  const gcsmRev = currentData.gcsmRecords.reduce((sum, r) => sum + (r.retail_price || 0), 0);
+    .filter(r => typeof mgIsCenterSales === 'function' ? mgIsCenterSales(r) : (r.export_type.toLowerCase().includes('bán') && r.status.toLowerCase().includes('hiệu lực')))
+    .reduce((sum, r) => sum + (r.retail_revenue || r.receivable || 0), 0);
+  const gcsmRev = currentData.gcsmRecords
+    .filter(r => typeof mgIsEligibleGcsm === 'function' ? mgIsEligibleGcsm(r) : String(r.status || '').trim().toLowerCase() === 'completed')
+    .reduce((sum, r) => sum + (r.retail_price || 0), 0);
   const totalRevenue = centerRev + gcsmRev;
 
   const cards = [
