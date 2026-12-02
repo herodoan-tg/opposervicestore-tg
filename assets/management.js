@@ -58,7 +58,7 @@ function mgRenderInventory(){
     '<div class="rounded-xl border border-slate-200 p-4"><div class="font-semibold text-sm mb-3">Cơ cấu tồn kho hiện tại</div>'+
     [['Phone',phone],['IoT',iot],['Accessories',access],['Demo',demo]].map(x=>'<div class="flex justify-between py-2 border-b border-slate-100 text-xs"><span>'+x[0]+'</span><b>'+mgFmt(x[1])+'</b></div>').join('')+
     '<p class="text-[11px] text-slate-500 mt-3">Dữ liệu tồn hiện tại chỉ tính cột “Tồn hiện tại” lớn hơn 0; không cộng “Tồn đầu”, “Nhập trong kỳ” hoặc “Đang luân chuyển”.</p></div></div>'+
-    '<div class="mt-4 rounded-xl border border-slate-200 overflow-hidden"><div class="p-4 border-b border-slate-100"><div class="font-semibold text-sm">Danh sách cần ưu tiên xử lý</div><p class="text-[11px] text-slate-500 mt-1">Xếp theo số ngày lưu kho cao nhất; doanh số chỉ ghép khi tên model khớp chính xác trong Center SO và theo bộ lọc hiện tại.</p></div>'+
+    '<div class="mt-4 rounded-xl border border-slate-200 overflow-hidden"><div class="p-4 border-b border-slate-100"><div class="font-semibold text-sm">Danh sách cần ưu tiên xử lý</div><p class="text-[11px] text-slate-500 mt-1">Xếp theo số ngày lưu kho cao nhất; doanh số ghép theo tên sản phẩm đã chuẩn hóa từ Center SO + GCSM SO hợp lệ, theo khoảng ngày đang chọn.</p></div>'+
     '<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-slate-600"><tr><th class="p-2">Sản phẩm</th><th class="p-2 text-right">Tồn &gt;60 ngày</th><th class="p-2 text-right">Ngày tồn cao nhất</th><th class="p-2 text-right">SL bán theo bộ lọc</th><th class="p-2">Hành động gợi ý</th></tr></thead><tbody>'+
     products.slice(0,15).map(p=>'<tr class="border-t border-slate-100"><td class="p-2 font-medium">'+mgEsc(p.name)+'</td><td class="p-2 text-right">'+p.qty+'</td><td class="p-2 text-right font-semibold '+(p.max>=180?'text-rose-600':'text-amber-600')+'">'+p.max+'</td><td class="p-2 text-right">'+(p.sold===null?'<span class="text-slate-400">Chưa khớp tên</span>':mgFmt(p.sold))+'</td><td class="p-2">'+(p.max>=180?'Ưu tiên tư vấn / kích cầu':p.qty>=3?'Đẩy bán kèm / giao chỉ tiêu':'Theo dõi và tư vấn chủ động')+'</td></tr>').join('')+
     '</tbody></table></div></div>'+
@@ -331,8 +331,8 @@ function mgResetTargets(){const m=document.getElementById('mgTargetMonth').value
 function mgExportDailyReport(){
   const date=document.getElementById('mgDailyDate').value;
   if(!date){if(typeof showToast==='function')showToast('Vui lòng chọn ngày cần xuất báo cáo.','error');return;}
-  const center=currentData.centerRecords.filter(r=>String(r.date||r.time||'').slice(0,10)===date);
-  const gcsm=currentData.gcsmRecords.filter(r=>String(r.date||r.time||'').slice(0,10)===date);
+  const center=mgFiltered('CENTER').filter(r=>String(r.date||r.time||'').slice(0,10)===date);
+  const gcsm=mgFiltered('GCSM').filter(r=>String(r.date||r.time||'').slice(0,10)===date);
   if(!center.length&&!gcsm.length){if(typeof showToast==='function')showToast('Không có giao dịch nào trong ngày '+date+'.','error');return;}
   const centerRows=center.map(r=>({Nguon:'Center SO',Ngay:r.date||String(r.time||'').slice(0,10),Thoi_gian:r.time||'',Ma_don:r.order_no||'',San_pham:r.product||r.model||'',Nhom_hang:r.type||r.category||'',Nhan_vien:mgResolveStaff(r.kpi_staff||r.creator),So_luong:Number(r.qty)||0,Doanh_thu:Number(r.retail_revenue||r.receivable)||0,Diem:Number(r.points)||0,Loai_xuat:r.export_type||'',Trang_thai:r.status||''}));
   const gcsmRows=gcsm.map(r=>({Nguon:'GCSM SO',Ngay:r.date||String(r.time||'').slice(0,10),Thoi_gian:r.time||'',Ma_don:r.order_no||'',San_pham:r.product||r.model||'',Nhom_hang:r.type||'',Nhan_vien:mgResolveStaff(r.creator),So_luong:Number(r.qty)||0,Doanh_thu:Number(r.retail_price)||0,Diem:Number(r.points)||0,Trang_thai:r.status||''}));
