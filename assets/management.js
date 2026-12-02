@@ -342,51 +342,48 @@ function mgExportDailyReport(){
   if(typeof showToast==='function')showToast('Đã xuất báo cáo ngày '+date+'.');
 }
 function mgExportExcel(){
-  try{
-    if(!currentData)throw Error('Chưa có dữ liệu dashboard.');
-    const d=currentData,cats=Array.isArray(d.categories)?d.categories:[],total=cats.find(x=>x.key==='TOTAL')||{actual:0,target:0};
-    const center=mgFiltered('CENTER').filter(mgIsCenterSales);
-    const gcsm=mgFiltered('GCSM'),sum=(a,k)=>a.reduce((v,r)=>v+(Number(r[k])||0),0);
-    const centerRevenue=center.reduce((v,r)=>v+(Number(r.receivable)||Number(r.retail_revenue)||0),0),gcsmRevenue=sum(gcsm,'retail_price');
-    const allProductivity=Array.isArray(d.productivity)?d.productivity:[],kpi=Array.isArray(d.kpiReport)?d.kpiReport:[],staffFilter=document.getElementById('dashStaff').value;const productivity=staffFilter==='ALL'?allProductivity:allProductivity.filter(x=>mgNorm(x.name)===mgNorm(staffFilter));
-    const tat=d.tatKpi||{},kl=d.klDl||{},pct=v=>(Number(v||0)*100).toFixed(1)+'%';
-    const from=document.getElementById('dashFrom').value,to=document.getElementById('dashTo').value,staff=document.getElementById('dashStaff').value;
-    const range=from||to?(from||'đầu kỳ')+' → '+(to||'hiện tại'):'Toàn bộ thời gian trong dữ liệu';
-    const lines=[
-      '📊 BÁO CÁO TỔNG QUAN KPI – OPPO EXPERIENCE & SERVICE STORE TIỀN GIANG',
-      '📅 Thời điểm xuất: '+new Date().toLocaleString('vi-VN'),
-      '🗓️ Phạm vi giao dịch: '+range,
-      '👤 Nhân viên lọc: '+(staff==='ALL'?'Tất cả nhân viên':staff),
-      '📁 File KPI: '+(d.meta?.fileName||'Dashboard hiện tại'),
-      '📁 File Center SO: '+(d.meta?.centerFileName||'Nguồn dữ liệu hiện tại'),
-      '📁 File GCSM SO: '+(d.meta?.gcsmFileName||'Nguồn dữ liệu hiện tại'),'',
-      '🎯 1. TỔNG QUAN ĐIỂM & TARGET',
-      '• Tổng điểm: '+mgFmt(total.actual)+' / '+mgFmt(total.target)+' điểm'+(Number(total.target)>0?' – đạt '+pct(total.actual/total.target):''),
-      ...cats.filter(x=>x.key!=='TOTAL').map(x=>'• '+x.name+': '+mgFmt(x.actual)+' / '+mgFmt(x.target)+' điểm'+(Number(x.target)>0?' – đạt '+pct(x.actual/x.target):'')),
-      '',
-      '💰 2. DOANH THU & GIAO DỊCH (theo bộ lọc)',
-      '• Doanh thu ghi nhận: '+mgMoney(centerRevenue+gcsmRevenue),
-      '• Center SO: '+center.length+' giao dịch bán hiệu lực | '+mgMoney(centerRevenue),
-      '• GCSM SO: '+gcsm.length+' giao dịch | '+mgMoney(gcsmRevenue),
-      '',
-      '📋 3. DỮ LIỆU ĐANG CHỜ BỔ SUNG',
-      '• Bảng đánh giá KPI tháng: chưa cập nhật dữ liệu nguồn.',
-      '• Năng suất cá nhân và vận hành dịch vụ: chưa cập nhật dữ liệu nguồn.',
-      '• Các mục trên không được đưa vào phép tính hoặc nhận định của báo cáo.',
-      '','Nguồn: Giao dịch Center SO / GCSM SO và Rule.csv theo bộ lọc hiện tại.'
-    ];
-    const report=lines.join('\n'),notify=msg=>{if(typeof showToast==='function')showToast(msg);else alert(msg);};
-    const fallback=()=>{
-      const wrap=document.createElement('div');wrap.id='mgCopyFallback';wrap.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:20px';
-      const panel=document.createElement('div');panel.style.cssText='width:min(900px,100%);height:min(80vh,700px);background:white;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;color:#111';
-      const title=document.createElement('strong');title.textContent='Báo cáo đã tạo — nhấn Ctrl+C để sao chép';
-      const box=document.createElement('textarea');box.value=report;box.readOnly=true;box.style.cssText='flex:1;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;resize:none';
-      const close=document.createElement('button');close.textContent='Đóng';close.style.cssText='align-self:flex-end;background:#0f172a;color:white;padding:8px 18px;border-radius:8px';
-      close.addEventListener('click',()=>wrap.remove());wrap.addEventListener('click',e=>{if(e.target===wrap)wrap.remove();});wrap.addEventListener('keydown',e=>{if(e.key==='Escape')wrap.remove();});
-      panel.append(title,box,close);wrap.append(panel);document.body.append(wrap);box.focus();box.select();
-      try{document.execCommand('copy');}catch(e){}
-    };
-    if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function')navigator.clipboard.writeText(report).then(()=>notify('Đã copy báo cáo tổng quan KPI. Bro có thể dán trực tiếp vào Zalo.')).catch(fallback);else fallback();
-  }catch(err){console.error('Xuất báo cáo tổng quan KPI thất bại:',err);alert('Không thể tạo báo cáo KPI: '+(err&&err.message?err.message:String(err)));}
-}
-document.addEventListener('DOMContentLoaded',()=>{document.getElementById('mgTargetMonth').value=new Date().toISOString().slice(0,7);const latestDates=[...(currentData.centerRecords||[]),...(currentData.gcsmRecords||[])].map(r=>String(r.date||r.time||'').slice(0,10)).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();document.getElementById('mgDailyDate').value=latestDates[latestDates.length-1]||new Date().toISOString().slice(0,10);const base=window.renderAll,baseCharts=window.renderCharts,baseProducts=window.renderTopProducts,baseTransactions=window.renderTransactionsTable;if(typeof baseCharts==='function')window.renderCharts=function(){mgWithFilteredRecords(baseCharts);};if(typeof baseProducts==='function')window.renderTopProducts=function(){mgWithFilteredRecords(baseProducts);};if(typeof baseTransactions==='function')window.renderTransactionsTable=function(){mgWithFilteredRecords(baseTransactions);};if(typeof base==='function')window.renderAll=function(){mgApplyTargets();mgRecalculateActuals();base();mgRenderAll();};['dashFrom','dashTo','dashStaff'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{if(typeof renderAll==='function')renderAll();else{mgRenderAll();mgRefreshFilteredViews();}}));document.getElementById('dashClearFilters').addEventListener('click',()=>{['dashFrom','dashTo'].forEach(id=>document.getElementById(id).value='');document.getElementById('dashStaff').value='ALL';if(typeof renderAll==='function')renderAll();else{mgRenderAll();mgRefreshFilteredViews();}});document.getElementById('mgCenterFile').addEventListener('change',e=>{if(e.target.files[0])mgUpload(e.target.files[0],'CENTER');e.target.value='';});document.getElementById('mgGcsmFile').addEventListener('change',e=>{if(e.target.files[0])mgUpload(e.target.files[0],'GCSM');e.target.value='';});document.getElementById('mgTargetMonth').addEventListener('change',()=>{mgApplyTargets();mgTargetEditor();if(typeof renderAll==='function')renderAll();});document.getElementById('mgSaveTargets').addEventListener('click',mgSaveTargets);document.getElementById('mgResetTargets').addEventListener('click',mgResetTargets);document.getElementById('mgExportExcel').addEventListener('click',mgExportExcel);document.getElementById('mgExportDaily').addEventListener('click',mgExportDailyReport);mgRenderAll();mgLoadRuleCsv();});
+   try{
+     if(!currentData)throw Error('Chưa có dữ liệu dashboard.');
+     const d=currentData,cats=Array.isArray(d.categories)?d.categories:[],total=cats.find(x=>x.key==='TOTAL')||{actual:0,target:0};
+     const center=mgFiltered('CENTER').filter(mgIsCenterSales);
+     const gcsm=mgFiltered('GCSM'),sum=(a,k)=>a.reduce((v,r)=>v+(Number(r[k])||0),0);
+     const centerRevenue=center.reduce((v,r)=>v+(Number(r.receivable)||Number(r.retail_revenue)||0),0),gcsmRevenue=sum(gcsm,'retail_price');
+     const from=document.getElementById('dashFrom').value,to=document.getElementById('dashTo').value,staff=document.getElementById('dashStaff').value;
+     const range=from||to?(from||'đầu kỳ')+' → '+(to||'hiện tại'):'Toàn bộ thời gian trong dữ liệu';
+     const pct=v=>(Number(v||0)*100).toFixed(1)+'%';
+     const tracked=cats.filter(x=>x.key!=='TOTAL'&&Number(x.target)>0);
+     const good=tracked.filter(x=>Number(x.actual)>=Number(x.target)).sort((a,b)=>(Number(b.actual)/Number(b.target))-(Number(a.actual)/Number(a.target)));
+     const improve=tracked.filter(x=>Number(x.actual)<Number(x.target)).sort((a,b)=>(Number(a.actual)/Number(a.target))-(Number(b.actual)/Number(b.target)));
+     const categoryLines=items=>items.length?items.map(x=>'• '+x.name+': '+mgFmt(x.actual)+' / '+mgFmt(x.target)+' điểm ('+pct(Number(x.actual)/Number(x.target))+')'):['• Chưa có hạng mục phù hợp trong phạm vi lọc.'];
+     const lines=[
+       '🎯 1. TỔNG QUAN ĐIỂM & TARGET',
+       '• Tổng điểm: '+mgFmt(total.actual)+' / '+mgFmt(total.target)+' điểm'+(Number(total.target)>0?' – đạt '+pct(Number(total.actual)/Number(total.target)):''),
+       '',
+       '💰 2. DOANH THU & GIAO DỊCH',
+       '• Tổng doanh thu: '+mgMoney(centerRevenue+gcsmRevenue),
+       '• Tổng giao dịch: '+(center.length+gcsm.length)+' (Center SO: '+center.length+' | GCSM SO: '+gcsm.length+')',
+       '',
+       '🌟 3. CÁC HẠNG MỤC LÀM TỐT',
+       ...categoryLines(good),
+       '',
+       '🛠️ CÁC HẠNG MỤC CẦN CẢI THIỆN',
+       ...categoryLines(improve),
+       '',
+       '🗓️ Phạm vi: '+range,
+       '👤 Nhân viên: '+(staff==='ALL'?'Tất cả nhân viên':staff)
+     ];
+     const report=lines.join('\n'),notify=msg=>{if(typeof showToast==='function')showToast(msg);else alert(msg);};
+     const fallback=()=>{
+       const wrap=document.createElement('div');wrap.id='mgCopyFallback';wrap.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:20px';
+       const panel=document.createElement('div');panel.style.cssText='width:min(900px,100%);height:min(80vh,700px);background:white;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;color:#111';
+       const title=document.createElement('strong');title.textContent='Báo cáo đã tạo — nhấn Ctrl+C để sao chép';
+       const box=document.createElement('textarea');box.value=report;box.readOnly=true;box.style.cssText='flex:1;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;resize:none';
+       const close=document.createElement('button');close.textContent='Đóng';close.style.cssText='align-self:flex-end;background:#0f172a;color:white;padding:8px 18px;border-radius:8px';
+       close.addEventListener('click',()=>wrap.remove());wrap.addEventListener('click',e=>{if(e.target===wrap)wrap.remove();});wrap.addEventListener('keydown',e=>{if(e.key==='Escape')wrap.remove();});
+       panel.append(title,box,close);wrap.append(panel);document.body.append(wrap);box.focus();box.select();
+       try{document.execCommand('copy');}catch(e){}
+     };
+     if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function')navigator.clipboard.writeText(report).then(()=>notify('Đã copy báo cáo ZALO gồm 3 nội dung theo bộ lọc hiện tại.')).catch(fallback);else fallback();
+   }catch(err){console.error('Xuất báo cáo ZALO thất bại:',err);alert('Không thể tạo báo cáo ZALO: '+(err&&err.message?err.message:String(err)));}
+ }
+ document.addEventListener('DOMContentLoaded',()=>{document.getElementById('mgTargetMonth').value=new Date().toISOString().slice(0,7);const latestDates=[...(currentData.centerRecords||[]),...(currentData.gcsmRecords||[])].map(r=>String(r.date||r.time||'').slice(0,10)).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();document.getElementById('mgDailyDate').value=latestDates[latestDates.length-1]||new Date().toISOString().slice(0,10);const base=window.renderAll,baseCharts=window.renderCharts,baseProducts=window.renderTopProducts,baseTransactions=window.renderTransactionsTable;if(typeof baseCharts==='function')window.renderCharts=function(){mgWithFilteredRecords(baseCharts);};if(typeof baseProducts==='function')window.renderTopProducts=function(){mgWithFilteredRecords(baseProducts);};if(typeof baseTransactions==='function')window.renderTransactionsTable=function(){mgWithFilteredRecords(baseTransactions);};if(typeof base==='function')window.renderAll=function(){mgApplyTargets();mgRecalculateActuals();base();mgRenderAll();};['dashFrom','dashTo','dashStaff'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{if(typeof renderAll==='function')renderAll();else{mgRenderAll();mgRefreshFilteredViews();}}));document.getElementById('dashClearFilters').addEventListener('click',()=>{['dashFrom','dashTo'].forEach(id=>document.getElementById(id).value='');document.getElementById('dashStaff').value='ALL';if(typeof renderAll==='function')renderAll();else{mgRenderAll();mgRefreshFilteredViews();}});document.getElementById('mgCenterFile').addEventListener('change',e=>{if(e.target.files[0])mgUpload(e.target.files[0],'CENTER');e.target.value='';});document.getElementById('mgGcsmFile').addEventListener('change',e=>{if(e.target.files[0])mgUpload(e.target.files[0],'GCSM');e.target.value='';});document.getElementById('mgTargetMonth').addEventListener('change',()=>{mgApplyTargets();mgTargetEditor();if(typeof renderAll==='function')renderAll();});document.getElementById('mgSaveTargets').addEventListener('click',mgSaveTargets);document.getElementById('mgResetTargets').addEventListener('click',mgResetTargets);document.getElementById('mgExportExcel').addEventListener('click',mgExportExcel);document.getElementById('mgExportDaily').addEventListener('click',mgExportDailyReport);mgRenderAll();mgLoadRuleCsv();});
