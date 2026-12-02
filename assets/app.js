@@ -346,7 +346,6 @@ function renderAll() {
   renderHeroCards();
   renderCategoryGrid();
   renderKpiReportTable();
-  renderServiceMiniStats();
   renderCharts();
   renderTopProducts();
   populateTransactionFilters();
@@ -366,8 +365,6 @@ function renderHeroCards() {
     .reduce((sum, r) => sum + (r.receivable || r.retail_revenue || 0), 0);
   const gcsmRev = currentData.gcsmRecords.reduce((sum, r) => sum + (r.retail_price || 0), 0);
   const totalRevenue = centerRev + gcsmRev;
-
-  const totalVolume = null;
 
   const cards = [
     {
@@ -480,29 +477,6 @@ function renderKpiReportTable() {
       </tr>
     `;
   }).join('');
-}
-
-function renderServiceMiniStats() {
-  const serviceStats = document.getElementById('serviceMiniStats');
-  if (!serviceStats) return;
-  serviceStats.innerHTML = '<div class="col-span-3 rounded-lg border border-dashed border-slate-200 p-3 text-xs text-slate-500">Chưa cập nhật dữ liệu vận hành dịch vụ.</div>';
-  return;
-  const tat = currentData.tatKpi;
-  const kl = currentData.klDl;
-  document.getElementById('serviceMiniStats').innerHTML = `
-    <div class="bg-slate-50 rounded-lg p-2">
-      <div class="text-[10px] text-slate-500 font-medium">TAT-KS Tổng</div>
-      <div class="text-sm font-bold text-emerald-700">${fmtPercent(tat.tat_ks)}</div>
-    </div>
-    <div class="bg-slate-50 rounded-lg p-2">
-      <div class="text-[10px] text-slate-500 font-medium">TAT-GCSM</div>
-      <div class="text-sm font-bold text-emerald-700">${fmtPercent(tat.tat_gcsm)}</div>
-    </div>
-    <div class="bg-slate-50 rounded-lg p-2">
-      <div class="text-[10px] text-slate-500 font-medium">Tỷ lệ Miếng dán</div>
-      <div class="text-sm font-bold text-blue-700">${fmtPercent(kl.ty_le_md)}</div>
-    </div>
-  `;
 }
 
 function destroyChart(id) {
