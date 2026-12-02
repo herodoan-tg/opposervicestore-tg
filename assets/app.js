@@ -126,6 +126,7 @@ function setupEventListeners() {
 
 // Parse Uploaded Excel File using SheetJS
 function handleExcelFile(file) {
+  if (window.oppoDashboardSync && !window.oppoDashboardSync.canUpload()) { showToast('Chỉ tài khoản Admin được upload dữ liệu. Vui lòng dùng hai ô upload Center SO / GCSM SO.', 'error'); return; }
   const reader = new FileReader();
   reader.onload = (e) => {
     try {
