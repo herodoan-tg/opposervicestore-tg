@@ -349,7 +349,6 @@ function renderAll() {
   renderServiceMiniStats();
   renderCharts();
   renderTopProducts();
-  renderStaffTable();
   populateTransactionFilters();
   renderTransactionsTable();
   lucide.createIcons();
@@ -630,41 +629,6 @@ function renderCharts() {
     }
   });
 
-  // 5. Staff Productivity Chart is deferred until its source data is uploaded.
-  destroyChart('staffProductivityChart');
-
-  // 6. Staff Sales Points Chart
-  destroyChart('staffSalesChart');
-  const staffPoints = {};
-  currentData.centerRecords.forEach(r => {
-    if (r.export_type.toLowerCase().includes('bán') && r.status.toLowerCase().includes('hiệu lực')) {
-      const name = r.kpi_staff || r.creator || 'Khác';
-      staffPoints[name] = (staffPoints[name] || 0) + (r.points || 0);
-    }
-  });
-  currentData.gcsmRecords.forEach(r => {
-    const name = r.creator || 'Khác';
-    staffPoints[name] = (staffPoints[name] || 0) + (r.points || 0);
-  });
-  const staffNames = Object.keys(staffPoints);
-  charts['staffSalesChart'] = new Chart(document.getElementById('staffSalesChart'), {
-    type: 'bar',
-    data: {
-      labels: staffNames,
-      datasets: [{
-        label: 'Tổng Điểm Bán Hàng (Center SO + GCSM SO)',
-        data: staffNames.map(n => staffPoints[n]),
-        backgroundColor: ['#059669', '#0d9488', '#2563eb', '#7c3aed'],
-        borderRadius: 6
-      }]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: { x: { beginAtZero: true } }
-    }
-  });
 }
 
 function renderTopProducts() {
@@ -697,25 +661,6 @@ function renderTopProducts() {
       <td class="py-2.5 px-2 text-right font-medium">${fmtNumber(p.qty)}</td>
       <td class="py-2.5 px-2 text-right text-slate-600">${fmtCurrency(p.rev)}</td>
       <td class="py-2.5 pl-2 text-right font-bold text-emerald-700">${fmtNumber(p.points)}</td>
-    </tr>
-  `).join('');
-}
-
-function renderStaffTable() {
-  document.getElementById('staffTableBody').innerHTML = '<tr><td colspan="10" class="p-5 text-center text-slate-500">Chưa cập nhật dữ liệu năng suất cá nhân. Mục này sẽ được mở khi bổ sung file nguồn.</td></tr>';
-  return;
-  document.getElementById('staffTableBody').innerHTML = currentData.productivity.map(p => `
-    <tr class="hover:bg-slate-50">
-      <td class="py-3 px-3 font-mono text-slate-500">${p.code}</td>
-      <td class="py-3 px-3 font-bold text-slate-900">${p.name}</td>
-      <td class="py-3 px-3 text-slate-600">${p.region}</td>
-      <td class="py-3 px-3 text-right">${fmtNumber(p.find_gap)}</td>
-      <td class="py-3 px-3 text-right">${fmtNumber(p.may_thang)}</td>
-      <td class="py-3 px-3 text-right">${fmtNumber(p.sua_chua)}</td>
-      <td class="py-3 px-3 text-right">${fmtNumber(p.dich_vu_cong_them)}</td>
-      <td class="py-3 px-3 text-right">${fmtNumber(p.so_find_n)}</td>
-      <td class="py-3 px-3 text-right">${fmtNumber(p.so_thuong)}</td>
-      <td class="py-3 px-3 text-right font-extrabold text-emerald-700 bg-emerald-50/40">${fmtNumber(p.volume)}</td>
     </tr>
   `).join('');
 }
