@@ -96,7 +96,7 @@ function mgTargetEditor(){const e=document.getElementById('mgTargetEditor');if(!
 function mgPopulateStaff(){const e=document.getElementById('dashStaff'),old=e.value,m=new Map();[...currentData.centerRecords.map(r=>mgResolveStaff(r.kpi_staff||r.creator)),...currentData.gcsmRecords.map(r=>mgResolveStaff(r.creator)),...currentData.productivity.map(p=>p.name)].filter(Boolean).forEach(n=>m.set(mgNorm(n),n));e.innerHTML='<option value="ALL">Tất cả nhân viên</option>'+[...m.values()].sort((a,b)=>a.localeCompare(b,'vi')).map(n=>'<option value="'+mgEsc(n)+'">'+mgEsc(n)+'</option>').join('');if([...e.options].some(o=>o.value===old))e.value=old;}
 function mgRenderProducts(){const m=new Map(),add=(r,s)=>{const n=s==='CENTER'?(r.model||r.product):(r.product||r.model);if(!n)return;const x=m.get(n)||{name:n,type:r.type||r.category||'Khác',qty:0,rev:0,points:0};x.qty+=Number(r.qty)||0;x.rev+=s==='CENTER'?Number(r.receivable||r.retail_revenue)||0:Number(r.retail_price)||0;x.points+=Number(r.points)||0;m.set(n,x);};mgFiltered('CENTER').filter(mgIsCenterSales).forEach(r=>add(r,'CENTER'));mgFiltered('GCSM').forEach(r=>add(r,'GCSM'));const a=[...m.values()].sort((x,y)=>y.points-x.points||y.rev-x.rev);document.getElementById('mgProductBody').innerHTML=a.map(x=>'<tr><td class="p-2 font-semibold">'+mgEsc(x.name)+'</td><td class="p-2">'+mgEsc(x.type)+'</td><td class="p-2 text-right">'+mgFmt(x.qty)+'</td><td class="p-2 text-right">'+mgMoney(x.rev)+'</td><td class="p-2 text-right font-bold text-emerald-700">'+mgFmt(x.points)+'</td></tr>').join('')||'<tr><td colspan="5" class="p-4 text-center">Không có dữ liệu</td></tr>';}
 function mgRenderStaff(){const m=new Map(),add=(n,s,p,v)=>{n=mgResolveStaff(n);const k=mgNorm(n),x=m.get(k)||{name:n,c:0,g:0,p:0,v:0};x[s]+=Number(p)||0;x.p+=Number(p)||0;x.v+=Number(v)||0;m.set(k,x);};mgFiltered('CENTER').filter(mgIsCenterSales).forEach(r=>add(r.kpi_staff||r.creator,'c',r.points,r.receivable||r.retail_revenue));mgFiltered('GCSM').forEach(r=>add(r.creator,'g',r.points,r.retail_price));const a=[...m.values()].sort((x,y)=>y.p-x.p),t=a.reduce((s,x)=>s+x.p,0);document.getElementById('mgStaffBody').innerHTML=a.map(x=>'<tr><td class="p-2 font-semibold">'+mgEsc(x.name)+'</td><td class="p-2 text-right">'+mgFmt(x.c)+'</td><td class="p-2 text-right">'+mgFmt(x.g)+'</td><td class="p-2 text-right font-bold text-emerald-700">'+mgFmt(x.p)+'</td><td class="p-2 text-right">'+mgMoney(x.v)+'</td><td class="p-2 text-right">'+mgPct(t?x.p/t:0)+'</td></tr>').join('')||'<tr><td colspan="6" class="p-4 text-center">Không có dữ liệu</td></tr>';}
-function mgRenderService(){const t=currentData.tatKpi||{},k=currentData.klDl||{},a=[['TAT-KS',mgPct(t.tat_ks)],['TAT-GCSM',mgPct(t.tat_gcsm)],['Tỷ lệ khách lẻ',mgPct(k.pct_khach_le)],['Tỷ lệ miếng dán',mgPct(k.ty_le_md)]];document.getElementById('mgServiceCards').innerHTML=a.map(x=>'<div class="bg-white rounded-xl border p-4"><div class="text-xs text-slate-500">'+x[0]+'</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">'+x[1]+'</div></div>').join('');const staff=(currentData.productivity||[]).slice().sort((a,b)=>(b.volume||0)-(a.volume||0));document.getElementById('mgServiceStaff').innerHTML=staff.map(p=>'<tr><td class="p-2 font-semibold">'+mgEsc(p.name)+'</td><td class="p-2 text-right">'+mgFmt(p.volume)+'</td><td class="p-2 text-right">'+mgFmt(p.sua_chua)+'</td><td class="p-2 text-right">'+mgFmt(p.dich_vu_cong_them)+'</td><td class="p-2 text-right">'+mgFmt(p.so_thuong)+'</td></tr>').join('')||'<tr><td colspan="5" class="p-4 text-center text-slate-500">Chưa có dữ liệu năng suất.</td></tr>';}
+function mgRenderService(){const note='<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600">Chưa cập nhật dữ liệu vận hành dịch vụ. Khu vực này sẽ được mở khi có file nguồn phù hợp.</div>';document.getElementById('mgServiceCards').innerHTML=note;document.getElementById('mgServiceStaff').innerHTML='<tr><td colspan="5" class="p-4 text-center text-slate-500">Chưa cập nhật dữ liệu vận hành dịch vụ.</td></tr>';}
 function mgRenderAlerts(){const a=[];currentData.categories.filter(c=>c.key!=='TOTAL'&&c.target>0&&c.actual<c.target).forEach(c=>a.push([c.name+' còn thiếu '+mgFmt(c.target-c.actual),'Hoàn thành '+mgPct(c.actual/c.target),c.actual/c.target<.8]));if(!currentData.centerRecords.length)a.push(['Chưa có dữ liệu Center SO','Upload dữ liệu Center SO để theo dõi bán hàng.',true]);if(!currentData.gcsmRecords.length)a.push(['Chưa có dữ liệu GCSM SO','Upload dữ liệu GCSM SO để theo dõi dịch vụ.',true]);if(!a.length)a.push(['Các nhóm KPI đang đạt kế hoạch','Tiếp tục theo dõi tiến độ.',false]);document.getElementById('mgAlerts').innerHTML=a.map(x=>'<div class="rounded-xl border p-3 '+(x[2]?'border-amber-200 bg-amber-50':'border-emerald-200 bg-emerald-50')+'"><div class="font-semibold text-sm">'+mgEsc(x[0])+'</div><div class="text-xs mt-1">'+mgEsc(x[1])+'</div></div>').join('');}
 function mgRenderOverviewInsights(){
   const root=document.getElementById('mgOverviewInsights');if(!root||!currentData)return;
@@ -156,7 +156,7 @@ const MG_RULE_ROWS=[["Find N6",9,"PHONE"],["Find X9 Ultra",9,"PHONE"],["Find X9s
 const MG_RULE_MAP=new Map(MG_RULE_ROWS.map(([model,points,type])=>[mgHeaderKey(model),{model,points,type}]));
 const MG_RULE_URL='https://raw.githubusercontent.com/herodoan-tg/opposervicestore-tg/main/Rule.csv';
 async function mgLoadRuleCsv(){try{const res=await fetch(MG_RULE_URL,{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const rows=mgCsvRows(await res.text());if(!rows.length)return;const next=new Map();rows.forEach(row=>{const keys=Object.keys(row),model=mgText(mgGet(row,keys,['Model','Tên sản phẩm'])),points=mgNum(mgGet(row,keys,['Điểm tổng kết','Điểm','Points'])),type=mgText(mgGet(row,keys,['Type','Nhóm']));if(model)next.set(mgHeaderKey(model),{model,points,type});});if(!next.size)return;MG_RULE_MAP.clear();next.forEach((v,k)=>MG_RULE_MAP.set(k,v));mgApplyRuleMapToRecords();if(typeof renderAll==='function')renderAll();if(typeof showToast==='function')showToast('Đã đồng bộ '+next.size+' quy tắc từ Rule.csv.','info');}catch(err){console.warn('Không tải được Rule.csv, tiếp tục dùng Rule dự phòng đã nhúng:',err);}}
-function mgApplyRuleMapToRecords(){(currentData?.centerRecords||[]).forEach(r=>{const model=mgCenterRuleModel(r.product),rule=mgRuleFor(model);if(rule){r.model=rule.model;r.type=rule.type||r.type;r.points=Number(rule.points)||0;}});(currentData?.gcsmRecords||[]).forEach(r=>{const rule=mgRuleFor(r.type)||mgRuleFor(r.model)||mgRuleFor(r.product);if(rule){r.model=rule.model;r.type=rule.type||r.type;r.points=Number(rule.points)||0;}});if(typeof mgPersist==='function')mgPersist();}
+function mgApplyRuleMapToRecords(){(currentData?.centerRecords||[]).forEach(r=>{const model=mgCenterRuleModel(r.product),rule=mgRuleFor(model);if(rule){r.model=rule.model;r.type=rule.type||r.type;r.points=Number(rule.points)||0;}});(currentData?.gcsmRecords||[]).forEach(r=>{const ruleType=r.ruleType||mgGcsmRuleType(r),rule=mgRuleFor(ruleType)||mgRuleFor(r.type)||mgRuleFor(r.model)||mgRuleFor(r.product);if(rule){r.model=rule.model;r.type=mgGcsmDashboardGroup(ruleType)||rule.type||r.type;r.points=Number(rule.points)||0;}});if(typeof mgPersist==='function')mgPersist();}
 function mgCenterRuleModel(product){
   const p=String(product??'').trim(),n=p.toLowerCase();
   if(!p||n.includes('túi giấy'))return '';
@@ -166,6 +166,24 @@ function mgCenterRuleModel(product){
   return p;
 }
 function mgRuleFor(model){return MG_RULE_MAP.get(mgHeaderKey(model))||null;}
+function mgGcsmRuleType(r){
+  const status=mgText(r.status),amount=mgNum(r.receivable),sales=mgHeaderKey(r.sales_type),level=mgHeaderKey(r.level3);
+  const completed=mgHeaderKey(status)==='completed',salesPackage=sales==='sales package fulfillment';
+  if(!completed||!(amount>0||(amount===0&&salesPackage)))return '';
+  if(amount>0&&sales==='warranty service')return 'Oppo Care';
+  if(amount===0&&salesPackage)return 'Miếng dán có phí';
+  if(level==='paid film'||level==='protective film')return 'Miếng dán có phí';
+  if(level==='power bank')return 'Sạc dự phòng';
+  const raw=mgText(r.raw_type||r.type);
+  return mgRuleFor(raw)?raw:'';
+}
+function mgGcsmDashboardGroup(ruleType){
+  const key=mgHeaderKey(ruleType);
+  if(key==='mieng dan co phi')return 'MDCL';
+  if(key==='sac du phong')return 'SẠC DỰ PHÒNG';
+  if(key==='oppo care')return 'OPPO CARE';
+  return '';
+}
 function mgIsCenterSales(r){const type=String(r.export_type||'').trim().toLowerCase(),status=String(r.status||'').trim().toLowerCase();return (!type||type.includes('bán'))&&(!status||status.includes('hiệu lực'));}
 function mgGet(row,headers,aliases){const normalized=headers.map(mgHeaderKey);for(const alias of aliases){const a=mgHeaderKey(alias),i=normalized.findIndex(h=>h===a||h.includes(a));if(i>=0){const key=headers[i];if(row[key]!==undefined&&row[key]!==null&&String(row[key]).trim()!=='')return row[key];}}return null;}
 function mgOrderValue(row,headers,src){
@@ -238,7 +256,7 @@ function mgUpload(file,src){
         });
       }
     }
-    else{for(const row of rows){const order=mgOrderValue(row,headers,'GCSM');if(!order)continue;const date=mgDateValue(mgGet(row,headers,['Sales time','Created on','Ngày tạo','Ngày bán'])),creator=mgText(mgGet(row,headers,['Created by','Người tạo','Seller'])).split('（')[0].split('(')[0].trim(),product=mgText(mgGet(row,headers,['Sales Product Name','Product name'])),rawType=mgText(mgGet(row,headers,['Type','Product type'])),model=mgText(mgGet(row,headers,['Marketing model','Model']))||product,rule=mgRuleFor(rawType)||mgRuleFor(model)||mgRuleFor(product);a.push({order_no:mgText(order),shop:mgText(mgGet(row,headers,['Name of service center','Service center'])),status:mgText(mgGet(row,headers,['Order status','Status'])),creator,time:date,date:date.slice(0,10),payment:mgText(mgGet(row,headers,['Payment method']))||'Khác',paid_amount:mgNum(mgGet(row,headers,['Paid amount (receivable after deduction)','Paid amount','Receivable'])),retail_price:mgNum(mgGet(row,headers,['Retail price','Price'])),product,qty:mgNum(mgGet(row,headers,['Quantity','Qty'])),model,type:rule?.type||rawType||'Phụ kiện / Khác',points:rule?Number(rule.points)||0:mgNum(mgGet(row,headers,['Điểm','Points']))});}}
+    else{for(const row of rows){const order=mgOrderValue(row,headers,'GCSM');if(!order)continue;const date=mgDateValue(mgGet(row,headers,['Sales time','Created on','Ngày tạo','Ngày bán'])),creator=mgText(mgGet(row,headers,['Created by','Người tạo','Seller'])).split('（')[0].split('(')[0].trim(),product=mgText(mgGet(row,headers,['Sales Product Name','Product name'])),rawType=mgText(mgGet(row,headers,['Type','Product type'])),model=mgText(mgGet(row,headers,['Marketing model','Model']))||product,statusValue=mgText(mgGet(row,headers,['Order status','Status'])),receivable=mgNum(mgGet(row,headers,['Accounts receivable after individual exemptions and reductions','Paid amount (receivable after deduction)','Paid amount','Receivable'])),salesType=mgText(mgGet(row,headers,['Sales type','Sales Type'])),level3=mgText(mgGet(row,headers,['Level 3 material classification','Level 3 classification'])),ruleType=mgGcsmRuleType({status:statusValue,receivable,sales_type:salesType,level3,raw_type:rawType}),rule=mgRuleFor(ruleType)||mgRuleFor(rawType)||mgRuleFor(model)||mgRuleFor(product),specialGroup=mgGcsmDashboardGroup(ruleType),fallbackPoints=mgNum(mgGet(row,headers,['Điểm','Points']));a.push({order_no:mgText(order),shop:mgText(mgGet(row,headers,['Name of service center','Service center'])),status:statusValue,creator,time:date,date:date.slice(0,10),payment:mgText(mgGet(row,headers,['Payment method']))||'Khác',paid_amount:receivable,receivable,retail_price:mgNum(mgGet(row,headers,['Retail price','Price'])),product,qty:mgNum(mgGet(row,headers,['Quantity','Qty'])),model,ruleType,level3,sales_type:salesType,type:specialGroup||(rule?.type||rawType||'Phụ kiện / Khác'),points:rule?Number(rule.points)||0:fallbackPoints});}}
     if(!a.length)throw Error('Đã tìm thấy sheet "'+sheetName+'" nhưng không đọc được mã đơn. Các cột tiêu đề: '+headers.filter(Boolean).slice(0,40).join(' | ')+'. Kiểm tra cột mã đơn hoặc gửi ảnh hàng tiêu đề để bổ sung nhận diện.');
     const key=src==='CENTER'?'centerRecords':'gcsmRecords',old=currentData[key],metaKey=src==='CENTER'?'centerFileName':'gcsmFileName',metaSnapshot={...currentData.meta};if(src==='CENTER'&&!a.some(mgIsEffectiveCenter))throw Error('File Center SO không có đơn trạng thái Hiệu lực được nhận diện. Dữ liệu Center SO cũ được giữ nguyên; kiểm tra lại cột Trạng thái.');currentData[key]=a;currentData.meta[metaKey]=file.name;currentData.meta.fileName='Center SO + GCSM SO (Rule.csv)';currentData.meta.uploadedAt='Cập nhật '+new Date().toLocaleString('vi-VN');
     if(!mgPersist()){currentData[key]=old;currentData.meta=metaSnapshot;throw Error('Không đủ dung lượng lưu trên trình duyệt. Dữ liệu cũ được khôi phục.');}
@@ -297,21 +315,11 @@ function mgExportExcel(){
       '• GCSM SO: '+gcsm.length+' giao dịch | '+mgMoney(gcsmRevenue),
       '• A7 Pro: '+mgFmt(d.a7ProCount||0)+' máy (theo KPI tổng quan)',
       '',
-      '📋 3. CÁC CHỈ TIÊU KPI TRÊN TỔNG QUAN'
-    ];
-    if(kpi.length)lines.push(...kpi.map(x=>'• '+(x.name||x.full_name||'Chỉ tiêu')+': lũy kế '+mgFmt(x.accumulated)+' / '+mgFmt(x.target)+(Number(x.target)>0?' ('+pct(x.accumulated/x.target)+')':' (chưa thiết lập target)')+' – '+(x.status||'Chưa có trạng thái')));
-    else lines.push('• Chưa có bảng chỉ tiêu KPI trong dữ liệu.');
-    lines.push('','🛠️ 4. NĂNG SUẤT SERVICE');
-    if(productivity.length)lines.push(...productivity.map(x=>'• '+x.name+': Volume '+mgFmt(x.volume)+' | Sửa chữa '+mgFmt(x.sua_chua)+' | DV cộng thêm '+mgFmt(x.dich_vu_cong_them)+' | SO thường '+mgFmt(x.so_thuong)));
-    else lines.push('• Chưa có dữ liệu năng suất Service.');
-    lines.push('• Tổng Service Volume: '+mgFmt(productivity.reduce((v,x)=>v+(Number(x.volume)||0),0)),
-      '','📌 5. CHỈ SỐ VẬN HÀNH',
-      '• TAT-KS: '+pct(tat.tat_ks),
-      '• TAT-GCSM: '+pct(tat.tat_gcsm),
-      '• Tỷ lệ khách lẻ: '+pct(kl.pct_khach_le),
-      '• Tỷ lệ miếng dán: '+pct(kl.ty_le_md),
-      '• KL: '+mgFmt(kl.khach_le)+' | DL/KA: '+mgFmt(kl.dl_ka),
-      '','Lưu ý: Điểm/Target, chỉ tiêu KPI tổng quan và các tỷ lệ vận hành là số liệu tổng quan từ file KPI; bộ lọc áp dụng cho giao dịch và danh sách năng suất nhân viên.','Nguồn: Trang Tổng quan KPI và giao dịch Center SO / GCSM SO theo bộ lọc hiện tại.');
+      '📋 3. DỮ LIỆU ĐANG CHỜ BỔ SUNG',
+      '• Bảng đánh giá KPI tháng: chưa cập nhật dữ liệu nguồn.',
+      '• Năng suất cá nhân và vận hành dịch vụ: chưa cập nhật dữ liệu nguồn.',
+      '• Các mục trên không được đưa vào phép tính hoặc nhận định của báo cáo.',
+      '','Nguồn: Giao dịch Center SO / GCSM SO và Rule.csv theo bộ lọc hiện tại.');
     const report=lines.join('\n'),notify=msg=>{if(typeof showToast==='function')showToast(msg);else alert(msg);};
     const fallback=()=>{
       const wrap=document.createElement('div');wrap.id='mgCopyFallback';wrap.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:20px';
