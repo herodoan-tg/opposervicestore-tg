@@ -30,6 +30,9 @@
     currentData=row.data;
     try{localStorage.setItem(DATA_KEY,JSON.stringify(row.data));if(row.targets)localStorage.setItem(TARGET_KEY,JSON.stringify(row.targets));else localStorage.removeItem(TARGET_KEY);}catch(e){}
     remoteReady=true;
+    // Reapply the latest repository Rule.csv after remote data is loaded.
+    // This prevents an older Supabase snapshot from overwriting recalculated points.
+    if(typeof window.mgLoadRuleCsv==='function')await window.mgLoadRuleCsv();
     if(typeof window.renderAll==='function')window.renderAll();
     const when=row.updated_at?new Date(row.updated_at).toLocaleString('vi-VN'):'';
     status('Đã đồng bộ'+(when?' • '+when:''),'good');
