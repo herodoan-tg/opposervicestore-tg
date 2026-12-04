@@ -225,7 +225,18 @@ function mgCenterRuleModel(product){
   if(n.includes('cường lực'))return 'Miếng dán có phí';
   return p;
 }
-function mgRuleFor(model){return MG_RULE_MAP.get(mgHeaderKey(model))||null;}
+function mgRuleFor(model){
+  const key=mgHeaderKey(model);
+  if(!key)return null;
+  const exact=MG_RULE_MAP.get(key);
+  if(exact)return exact;
+  // Match model names embedded in exported product descriptions (e.g. OPPO Find X10 ... / color suffixes).
+  // Longest rule first prevents a shorter model name from stealing a more specific SKU.
+  const matches=[...MG_RULE_MAP.entries()]
+    .filter(([ruleKey])=>ruleKey.length>=8&&(key.includes(ruleKey)||ruleKey.includes(key)))
+    .sort((a,b)=>b[0].length-a[0].length);
+  return matches[0]?.[1]||null;
+}
 function mgGcsmRuleType(r){
   const status=mgText(r.status),amount=mgNum(r.receivable),sales=mgHeaderKey(r.sales_type),level=mgHeaderKey(r.level3);
   const completed=mgHeaderKey(status)==='completed',salesPackage=sales==='sales package fulfillment';
