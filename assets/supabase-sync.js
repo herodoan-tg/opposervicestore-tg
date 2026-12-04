@@ -6,7 +6,7 @@
   const TARGET_KEY='oppo_shop_dashboard_targets_v1';
   const DATA_KEY='oppo_shop_dashboard_latest_data_v1';
   const CLIENT_KEY='oppo_dashboard_client_id_v1';
-  let client=null,channel=null,saveTimer=null,saving=false,pending=false,remoteReady=false;
+  let client=null,channel=null,saveTimer=null,saving=false,pending=false,remoteReady=false,resolveReady;const readyPromise=new Promise(resolve=>{resolveReady=resolve;});
   let clientId=localStorage.getItem(CLIENT_KEY);
   if(!clientId){clientId='web-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);try{localStorage.setItem(CLIENT_KEY,clientId);}catch(e){}}
   const el=id=>document.getElementById(id);
@@ -29,7 +29,7 @@
     if(!row||!validData(row.data))return false;
     currentData=row.data;
     try{localStorage.setItem(DATA_KEY,JSON.stringify(row.data));if(row.targets)localStorage.setItem(TARGET_KEY,JSON.stringify(row.targets));else localStorage.removeItem(TARGET_KEY);}catch(e){}
-    remoteReady=true;
+    remoteReady=true;resolveReady(true);
     // Reapply the latest repository Rule.csv after remote data is loaded.
     // This prevents an older Supabase snapshot from overwriting recalculated points.
     if(typeof window.mgLoadRuleCsv==='function')await window.mgLoadRuleCsv();
@@ -41,9 +41,9 @@
   async function loadSharedState(){
     status('Đang tải dữ liệu chung…');
     const {data,error}=await client.from(STATE_TABLE).select('id,data,targets,updated_at,updated_by,client_id').eq('id','main').maybeSingle();
-    if(error){status('Chưa cấp quyền đồng bộ công khai','bad');console.error('Supabase read:',error);return;}
+    if(error){status('Chưa cấp quyền đồng bộ công khai','bad');console.error('Supabase read:',error);resolveReady(false);return;}
     if(data){await applyRemoteState(data);return;}
-    remoteReady=true;
+    remoteReady=true;resolveReady(true);
     status('Chưa có dữ liệu chung • hãy upload 2 file','neutral');
   }
   async function saveNow(){
@@ -71,7 +71,7 @@
   }
   async function init(){
     ensureUI();
-    if(!window.supabase||!window.supabase.createClient){status('Không tải được thư viện đồng bộ','bad');return;}
+    if(!window.supabase||!window.supabase.createClient){status('Không tải được thư viện đồng bộ','bad');resolveReady(false);return;}
     client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
     await loadSharedState();
     subscribe();
@@ -81,7 +81,7 @@
     queueSave,
     applyPermissions:()=>{},
     getRole:()=>'public',
-    isReady:()=>remoteReady
+    isReady:()=>remoteReady,waitUntilReady:()=>readyPromise
   };
   document.addEventListener('DOMContentLoaded',init);
 })();
