@@ -84,7 +84,7 @@
             <label for="mgGcsmFile" class="cursor-pointer inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-white border border-violet-200 px-3 py-1.5 text-xs font-bold text-violet-700 hover:bg-violet-600 hover:text-white hover:border-violet-600 transition shadow-sm">
               <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
               <span>Chọn file Excel</span>
-              <input id="mgGcsmFile" type="file" accept=".xlsx,.xls" class="hidden" />
+              <input id="mgGcsmFile" type="file" accept=".xlsx,.xls" class="hidden" onchange="window.mgHandleUpload(this,'GCSM')" />
             </label>
           </div>
 
@@ -98,7 +98,7 @@
             <label for="mgCenterFile" class="cursor-pointer inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-white border border-blue-200 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition shadow-sm">
               <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
               <span>Chọn file Excel</span>
-              <input id="mgCenterFile" type="file" accept=".xlsx,.xls" class="hidden" />
+              <input id="mgCenterFile" type="file" accept=".xlsx,.xls" class="hidden" onchange="window.mgHandleUpload(this,'CENTER')" />
             </label>
           </div>
 
@@ -382,7 +382,7 @@
   <!-- Load default data first, then app logic -->
   <script src="data/default-data.js"></script>
   <script src="assets/app.js?v=20261204-resetguard1"></script>
-  <script src="assets/management.js?v=20261204-uploadfix2"></script>
+  <script src="assets/management.js?v=20261204-uploadfix3"></script>
   <script src="assets/supabase-sync.js?v=20261204-uploadguard1"></script>
   <script src="data/promotions-t12.js?v=20261201"></script>
   <script src="data/promotions-phone-t12.js?v=20261201"></script>
