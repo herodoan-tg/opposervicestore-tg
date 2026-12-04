@@ -110,6 +110,7 @@ function setupEventListeners() {
 
   // Reset to default data
   document.getElementById('resetStorageBtn').addEventListener('click', () => {
+    if (!window.confirm('Khôi phục dữ liệu gốc sẽ thay thế dữ liệu bán hàng đang dùng trên dashboard chung. Bạn có chắc chắn muốn tiếp tục?')) return;
     localStorage.removeItem(STORAGE_KEY);
     currentData = JSON.parse(JSON.stringify(window.DEFAULT_SHOP_DATA));
     updateStorageBadge(false);
