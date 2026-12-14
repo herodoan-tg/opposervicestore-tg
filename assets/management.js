@@ -215,7 +215,7 @@ function mgFindHeader(sheet,src){
 const MG_RULE_ROWS=[["Find N6",9,"PHONE"],["Find X9 Ultra",9,"PHONE"],["Find X9s 12GB+256GB",7,"PHONE"],["Find X9s 12GB+512GB",7,"PHONE"],["Find X9 16GB+512GB",7,"PHONE"],["Find X9 12+256",8,"PHONE"],["Reno16 Pro 5G 12GB+256GB",7,"PHONE"],["Reno16 5G 8GB+256GB",5,"PHONE"],["Reno16 F 5G 8GB+256GB",5,"PHONE"],["Reno16 F 5G 8GB+128GB",6,"PHONE"],["Reno15 F 5G 12GB+256GB",5,"PHONE"],["Reno15 Pro 5G 12GB+256GB",8,"PHONE"],["Reno15 5G 12GB+256GB",8,"PHONE"],["Reno15 5G 8GB+256GB",8,"PHONE"],["A7 Pro 5G 8GB+256GB",6,"PHONE"],["A7 Pro 5G 8GB+128GB",6,"PHONE"],["A7 Pro 5G 6GB+256GB",6,"PHONE"],["A6 Pro 5G 12GB+256GB",3,"PHONE"],["A6 Pro 5G 8GB+256GB",3,"PHONE"],["A6 8GB+128GB",3,"PHONE"],["A6 Pro 8GB+256GB",3,"PHONE"],["A6t Pro 8GB+128GB",3,"PHONE"],["A6 Pro 8GB+128GB",2,"PHONE"],["A6x 6GB+256GB",2,"PHONE"],["A6x 4GB+128GB",2,"PHONE"],["A6x 4GB+64GB",2,"PHONE"],["A6c 4GB+128GB",2,"PHONE"],["A6c 4GB+64GB",2,"PHONE"],["A5i 4GB+64GB",2,"PHONE"],["A6t 6GB+256GB",2,"PHONE"],["A6t 4GB+128GB",2,"PHONE"],["A6t 4GB+64GB",2,"PHONE"],["Enco Buds 2",2,"TAI NGHE"],["Enco Buds 2 Pro",2,"TAI NGHE"],["Enco Buds3 Pro",2,"TAI NGHE"],["Enco Buds3",2,"TAI NGHE"],["Enco Air 3",2,"TAI NGHE"],["Enco Air 2 Pro",2,"TAI NGHE"],["Enco Air 4",3,"TAI NGHE"],["Enco Air 4 Pro",3,"TAI NGHE"],["Enco Air5",3,"TAI NGHE"],["Enco Air5s",3,"TAI NGHE"],["Enco Air 5 Pro",3,"TAI NGHE"],["Enco X3S",5,"TAI NGHE"],["Enco Clip2",5,"TAI NGHE"],["Pad Neo 6GB",2,"PAD"],["Pad Neo 8GB",2,"PAD"],["Pad SE Wifi (4-128)",4,"PAD"],["Pad SE Wifi (4-128) Mate",4,"PAD"],["Pad SE LTE (4-128)",4,"PAD"],["Pad SE LTE (8-256) Mate",4,"PAD"],["Pad 3",7,"PAD"],["Pad 5",8,"PAD"],["OPPO Watch X2",8,"WATCH"],["OPPO Watch X2 Mini",8,"WATCH"],["OPPO Watch S (OWWE262)",8,"WATCH"],["OPPO Watch X3",9,"WATCH"],["OPPO Bubble",8,null],["Miếng dán có phí",1,null],["Sạc dự phòng",2,null],["Ốp Lưng",3,"ỐP LƯNG"],["Oppo Care",4,null],["Ống kính Tele OPPO Hasselblad Earth Explorer Kit",5,null],["Find X10 Pro Max 16GB+512GB",9,"Phone"],["Find X10 Pro Max in Titanium Grey Hasselblad Teleconverter Kit",5,null],["Find X10 12GB+256GB",8,"Phone"],["Find X10 12GB+512GB",8,"Phone"]];
 const MG_RULE_MAP=new Map(MG_RULE_ROWS.map(([model,points,type])=>[mgHeaderKey(model),{model,points,type}]));
 const MG_CENTER_RULE_MAP=new Map();
-const MG_RULE_URL='https://raw.githubusercontent.com/herodoan-tg/opposervicestore-tg/main/Rule.csv';
+const MG_RULE_URL='https://raw.githubusercontent.com/herodoan-tg/opposervicestore-tg/main/Rule-GCSM.csv';
 const MG_CENTER_RULE_URL='https://raw.githubusercontent.com/herodoan-tg/opposervicestore-tg/main/Rule-NEWT12.csv';
 async function mgLoadRuleCsv(){
   const errors=[];
@@ -238,16 +238,16 @@ async function mgLoadRuleCsv(){
     if(!res.ok)throw new Error('HTTP '+res.status);
     const rows=mgCsvRows(await res.text()),next=new Map();
     rows.forEach(row=>{
-      const keys=Object.keys(row),model=mgText(mgGet(row,keys,['Model','Tên sản phẩm'])),points=mgNum(mgGet(row,keys,['Điểm tổng kết','Điểm','Points'])),type=mgText(mgGet(row,keys,['Type','Nhóm']));
-      if(model)next.set(mgHeaderKey(model),{model,points,type});
+      const keys=Object.keys(row),model=mgText(mgGet(row,keys,['Sản phẩm','Tên sản phẩm','Product'])),points=mgNum(mgGet(row,keys,['Điểm','Points','Điểm tổng kết'])),paidRule=mgText(mgGet(row,keys,['Paid amount (receivable after deduction)','Paid amount','Điều kiện thu phí']));
+      if(model&&Number.isFinite(points)&&points>=0)next.set(mgHeaderKey(model),{model,points,type:'GCSM',paidRule});
     });
-    if(!next.size)throw new Error('Không tìm thấy các cột Model và Điểm trong Rule.csv');
+    if(!next.size)throw new Error('Không tìm thấy các cột Sản phẩm và Điểm hợp lệ trong Rule-GCSM.csv');
     MG_RULE_MAP.clear();next.forEach((v,k)=>MG_RULE_MAP.set(k,v));gcsmCount=next.size;
   }catch(err){errors.push('GCSM SO: '+err.message);console.warn('Không tải được Rule.csv:',err);}
   if(centerCount||gcsmCount){
     mgApplyRuleMapToRecords();
     if(typeof renderAll==='function')renderAll();
-    if(typeof showToast==='function')showToast('Đã đồng bộ Rule: Center SO '+centerCount+' dòng (Rule-NEWT12) • GCSM SO '+gcsmCount+' dòng (Rule.csv).','success');
+    if(typeof showToast==='function')showToast('Đã đồng bộ Rule: Center SO '+centerCount+' dòng (Rule-NEWT12) • GCSM SO '+gcsmCount+' dòng (Rule-GCSM.csv).','success');
   }else if(typeof showToast==='function'){
     showToast('Không tải được bộ quy tắc tính điểm: '+errors.join(' | '),'error');
   }
@@ -278,7 +278,7 @@ function mgApplyRuleMapToRecords(options={}){
     if(rule){r.model=rule.model;r.type=mgCenterRuleCategory(rule.model,r.category||r.type,rule);}
   });
   (currentData?.gcsmRecords||[]).forEach(r=>{
-    const ruleType=mgGcsmRuleType(r),rule=mgRuleFor(ruleType)||mgRuleFor(r.model)||mgRuleFor(r.product);
+    const ruleType=mgGcsmRuleType(r),rule=mgRuleFor(ruleType);
     r.ruleType=ruleType||rule?.model||'';r.points=rule?Number(rule.points)||0:0;
     if(rule){r.model=rule.model;r.type=mgGcsmDashboardGroup(ruleType)||rule.type||r.type;}
   });
@@ -317,23 +317,20 @@ function mgCenterSourceCategory(value){
   return String(value||'').trim();
 }
 function mgGcsmRuleType(r){
-  const status=mgText(r.status),amount=mgNum(r.receivable),sales=mgHeaderKey(r.sales_type),level=mgHeaderKey(r.level3);
-  const completed=mgHeaderKey(status)==='completed',salesPackage=sales==='sales package fulfillment';
-  if(!completed||!(amount>0||(amount===0&&salesPackage)))return '';
-  if(amount>0&&sales==='warranty service')return 'Oppo Care';
-  if(amount===0&&salesPackage)return 'Miếng dán có phí';
-  if(level==='paid film'||level==='protective film')return 'Miếng dán có phí';
-  if(level==='power bank')return 'Sạc dự phòng';
-  const raw=mgText(r.raw_type||r.type);
-  if(mgRuleFor(raw))return raw;
-  const model=mgText(r.model||r.product);
-  return mgRuleFor(model)?model:'';
+  const status=mgHeaderKey(r.status),amount=mgNum(r.receivable);
+  // GCSM scoring is limited to paid transactions and the four categories/products in Rule-GCSM.csv.
+  if(status!=='completed'||!(amount>0))return '';
+  const level=mgText(r.level3),product=mgText(r.product||r.sales_product_name);
+  const levelRule=mgRuleFor(level),productRule=mgRuleFor(product);
+  // Prefer the Level 3 classification (AP) for Paid Film / Power bank;
+  // use Sales Product Name (AQ) for the two paid warranty plans.
+  return levelRule?levelRule.model:(productRule?productRule.model:'');
 }
 function mgGcsmDashboardGroup(ruleType){
   const key=mgHeaderKey(ruleType);
-  if(key==='mieng dan co phi')return 'MDCL';
-  if(key==='sac du phong')return 'SẠC DỰ PHÒNG';
-  if(key==='oppo care')return 'OPPO CARE';
+  if(key==='paid film')return 'MDCL';
+  if(key==='power bank')return 'SẠC DỰ PHÒNG';
+  if(key.includes('warranty service'))return 'OPPO CARE';
   return '';
 }
 function mgIsCenterSales(r){const type=String(r.export_type||'').trim().toLowerCase(),status=String(r.status||'').trim().toLowerCase();return (!type||type.includes('bán'))&&(!status||status.includes('hiệu lực'));}
@@ -409,9 +406,9 @@ function mgUpload(file,src){
         });
       }
     }
-    else{for(const row of rows){const order=mgOrderValue(row,headers,'GCSM');if(!order)continue;const date=mgDateValue(mgGet(row,headers,['Sales time','Created on','Ngày tạo','Ngày bán'])),creator=mgText(mgGet(row,headers,['Created by','Người tạo','Seller'])).split('（')[0].split('(')[0].trim(),product=mgText(mgGet(row,headers,['Sales Product Name','Product name'])),rawType=mgText(mgGet(row,headers,['Type','Product type'])),model=mgText(mgGet(row,headers,['Marketing model','Model']))||product,statusValue=mgText(mgGet(row,headers,['Order status','Status'])),receivable=mgNum(mgGet(row,headers,['Accounts receivable after individual exemptions and reductions','Paid amount (receivable after deduction)','Paid amount','Receivable'])),salesType=mgText(mgGet(row,headers,['Sales type','Sales Type'])),level3=mgText(mgGet(row,headers,['Level 3 material classification','Level 3 classification'])),ruleType=mgGcsmRuleType({status:statusValue,receivable,sales_type:salesType,level3,raw_type:rawType,model,product}),rule=mgRuleFor(ruleType),specialGroup=mgGcsmDashboardGroup(ruleType);a.push({order_no:mgText(order),shop:mgText(mgGet(row,headers,['Name of service center','Service center'])),status:statusValue,creator,time:date,date:date.slice(0,10),payment:mgText(mgGet(row,headers,['Payment method']))||'Khác',paid_amount:receivable,receivable,retail_price:mgNum(mgGet(row,headers,['Retail price','Price'])),product,qty:mgNum(mgGet(row,headers,['Quantity','Qty'])),model,ruleType,level3,sales_type:salesType,type:specialGroup||(rule?.type||rawType||'Phụ kiện / Khác'),points:rule?Number(rule.points)||0:0});}}
+    else{for(const row of rows){const order=mgOrderValue(row,headers,'GCSM');if(!order)continue;const date=mgDateValue(mgGet(row,headers,['Sales time','Created on','Ngày tạo','Ngày bán'])),creator=mgText(mgGet(row,headers,['Created by','Người tạo','Seller'])).split('（')[0].split('(')[0].trim(),product=mgText(mgGet(row,headers,['Sales Product Name','Product name'])),rawType=mgText(mgGet(row,headers,['Type','Product type'])),model=mgText(mgGet(row,headers,['Marketing model','Model']))||product,statusValue=mgText(mgGet(row,headers,['Order status','Status'])),receivable=mgNum(mgGet(row,headers,['Accounts receivable after individual exemptions and reductions','Paid amount (receivable after deduction)','Paid amount','Receivable'])),salesType=mgText(mgGet(row,headers,['Sales type','Sales Type'])),level3=mgText(mgGet(row,headers,['Level 3 material classification','Level 3 classification'])),ruleType=mgGcsmRuleType({status:statusValue,receivable,level3,product}),rule=mgRuleFor(ruleType),specialGroup=mgGcsmDashboardGroup(ruleType);a.push({order_no:mgText(order),shop:mgText(mgGet(row,headers,['Name of service center','Service center'])),status:statusValue,creator,time:date,date:date.slice(0,10),payment:mgText(mgGet(row,headers,['Payment method']))||'Khác',paid_amount:receivable,receivable,retail_price:mgNum(mgGet(row,headers,['Retail price','Price'])),product,qty:mgNum(mgGet(row,headers,['Quantity','Qty'])),model,ruleType,level3,sales_type:salesType,type:specialGroup||(rule?.type||rawType||'Phụ kiện / Khác'),points:rule?Number(rule.points)||0:0});}}
     if(!a.length)throw Error('Đã tìm thấy sheet "'+sheetName+'" nhưng không đọc được mã đơn. Các cột tiêu đề: '+headers.filter(Boolean).slice(0,40).join(' | ')+'. Kiểm tra cột mã đơn hoặc gửi ảnh hàng tiêu đề để bổ sung nhận diện.');
-    const key=src==='CENTER'?'centerRecords':'gcsmRecords',old=currentData[key],metaKey=src==='CENTER'?'centerFileName':'gcsmFileName',metaSnapshot={...currentData.meta};if(src==='CENTER'&&!a.some(mgIsEffectiveCenter))throw Error('File Center SO không có đơn trạng thái Hiệu lực được nhận diện. Dữ liệu Center SO cũ được giữ nguyên; kiểm tra lại cột Trạng thái.');currentData[key]=a;mgApplyRuleMapToRecords({persist:false});currentData.meta[metaKey]=file.name;currentData.meta.fileName='Center SO (Rule-NEWT12) + GCSM SO (Rule.csv)';currentData.meta.uploadedAt='Cập nhật '+new Date().toLocaleString('vi-VN');
+    const key=src==='CENTER'?'centerRecords':'gcsmRecords',old=currentData[key],metaKey=src==='CENTER'?'centerFileName':'gcsmFileName',metaSnapshot={...currentData.meta};if(src==='CENTER'&&!a.some(mgIsEffectiveCenter))throw Error('File Center SO không có đơn trạng thái Hiệu lực được nhận diện. Dữ liệu Center SO cũ được giữ nguyên; kiểm tra lại cột Trạng thái.');currentData[key]=a;mgApplyRuleMapToRecords({persist:false});currentData.meta[metaKey]=file.name;currentData.meta.fileName='Center SO (Rule-NEWT12) + GCSM SO (Rule-GCSM.csv)';currentData.meta.uploadedAt='Cập nhật '+new Date().toLocaleString('vi-VN');
     if(!mgPersist()){currentData[key]=old;currentData.meta=metaSnapshot;throw Error('Không đủ dung lượng lưu trên trình duyệt. Dữ liệu cũ được khôi phục.');}
     const unmatched=src==='CENTER'?a.filter(r=>!r.ruleMatched):[];if(status)status.textContent='Đã nạp '+a.length+' dòng từ sheet "'+sheetName+'" • '+file.name+(unmatched.length?' • '+unmatched.length+' dòng chưa khớp Rule-NEWT12':' • đã đối chiếu Rule');
     try{if(typeof renderAll==='function')renderAll();mgRenderAll();mgRefreshFilteredViews();const latest=[...currentData.centerRecords,...currentData.gcsmRecords].map(r=>String(r.date||r.time||'').slice(0,10)).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();if(latest.length)document.getElementById('mgDailyDate').value=latest[latest.length-1];}catch(renderErr){console.error('Lỗi render sau upload',renderErr);if(status)status.textContent+=' (Đã lưu; tải lại trang để cập nhật giao diện)';}
