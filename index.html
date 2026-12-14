@@ -148,7 +148,7 @@
         <span id="storageBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-semibold bg-blue-50 text-blue-700">
           <i data-lucide="database" class="w-3.5 h-3.5"></i> Dữ liệu mặc định
         </span>
-        <span>Để cập nhật doanh số & điểm: upload riêng Center SO và GCSM SO trong Quản Lý Dữ Liệu. Mỗi lần upload sẽ thay thế nguồn tương ứng; Center SO dùng Rule-NEWT12.csv; GCSM SO dùng Rule.csv riêng.</span>
+        <span>Để cập nhật doanh số & điểm: upload riêng Center SO và GCSM SO trong Quản Lý Dữ Liệu. Mỗi lần upload sẽ thay thế nguồn tương ứng; Center SO dùng Rule-NEWT12.csv; GCSM SO dùng Rule-GCSM.csv riêng.</span>
       </div>
       <div class="font-medium text-slate-500" id="recordCountSummary">
         210 đơn GCSM • 61 đơn Center SO
@@ -375,14 +375,14 @@
         </div>
         
       </div>
-      <p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">Dữ liệu bán hàng và Target được đồng bộ dùng chung qua Supabase; bộ nhớ trình duyệt chỉ giữ bản cache để tải nhanh. Rule-NEWT12.csv được áp dụng riêng cho Center SO; Rule.csv tiếp tục áp dụng cho GCSM SO.</p>
+      <p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">Dữ liệu bán hàng và Target được đồng bộ dùng chung qua Supabase; bộ nhớ trình duyệt chỉ giữ bản cache để tải nhanh. Rule-NEWT12.csv được áp dụng riêng cho Center SO; Rule-GCSM.csv áp dụng riêng cho GCSM SO.</p>
     </section>
   </main>
 
   <!-- Load default data first, then app logic -->
   <script src="data/default-data.js"></script>
   <script src="assets/app.js?v=20261204-resetguard1"></script>
-  <script src="assets/management.js?v=20261214-newt12-center1"></script>
+  <script src="assets/management.js?v=20261214-gcsm-rule1"></script>
   <script src="assets/supabase-sync.js?v=20261204-uploadguard1"></script>
   <script src="data/promotions-t12.js?v=20261201"></script>
   <script src="data/promotions-phone-t12.js?v=20261201"></script>
