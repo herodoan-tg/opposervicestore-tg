@@ -321,12 +321,14 @@ function mgGcsmRuleType(r){
   // GCSM scoring is limited to paid transactions and the four categories/products in Rule-GCSM.csv.
   if(status!=='completed'||!(amount>0))return '';
   const level=mgText(r.level3),product=mgText(r.product||r.sales_product_name);
-  const productKey=mgHeaderKey(product);
+  const productKey=mgHeaderKey(product),levelKey=mgHeaderKey(level);
   const levelRule=mgRuleFor(level),productRule=mgRuleFor(product);
-  // Warranty plans must be identified from Sales Product Name (AQ) first,
-  // so a broader Level 3 classification (AP) cannot divert them to another group.
+  // Rule-GCSM stores warranty keys as "Warranty service&<Sales Product Name>".
+  // Combine AP + AQ to match the rule row exactly.
   if(productKey.includes('screen protection plan')||productKey.includes('extended warranty plan')){
-    return productRule?productRule.model:'';
+    const warrantyKey=(level||'Warranty service')+'&'+product;
+    const warrantyRule=mgRuleFor(warrantyKey);
+    return warrantyRule?warrantyRule.model:(productRule?productRule.model:'');
   }
   // Paid Film / Power bank are identified from Level 3 classification (AP).
   return levelRule?levelRule.model:(productRule?productRule.model:'');
