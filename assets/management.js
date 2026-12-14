@@ -264,8 +264,9 @@ function mgCenterRuleFor(model){
 }
 function mgApplyRuleMapToRecords(options={}){
   (currentData?.centerRecords||[]).forEach(r=>{
+    if(!MG_CENTER_RULE_MAP.size)return;
     const model=mgCenterRuleModel(r.product||r.model),rule=mgCenterRuleFor(model);
-    r.points=rule?Number(rule.points)||0:0;
+    r.ruleMatched=!!rule;r.points=rule?Number(rule.points)||0:0;
     if(rule){r.model=rule.model;r.type=mgCenterRuleCategory(rule.model,r.category||r.type,rule);}
   });
   (currentData?.gcsmRecords||[]).forEach(r=>{
@@ -396,7 +397,7 @@ function mgUpload(file,src){
           status:mgText(mgGet(row,headers,['Trạng thái','Status'])),
           model:ruleModel||product,
           type:rule?mgCenterRuleCategory(rule.model,sourceCategory,rule):mgCenterSourceCategory(sourceCategory),
-          points:rule?Number(rule.points)||0:0
+          points:rule?Number(rule.points)||0:0,ruleMatched:!!rule
         });
       }
     }
