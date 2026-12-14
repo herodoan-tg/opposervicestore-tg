@@ -321,9 +321,14 @@ function mgGcsmRuleType(r){
   // GCSM scoring is limited to paid transactions and the four categories/products in Rule-GCSM.csv.
   if(status!=='completed'||!(amount>0))return '';
   const level=mgText(r.level3),product=mgText(r.product||r.sales_product_name);
+  const productKey=mgHeaderKey(product);
   const levelRule=mgRuleFor(level),productRule=mgRuleFor(product);
-  // Prefer the Level 3 classification (AP) for Paid Film / Power bank;
-  // use Sales Product Name (AQ) for the two paid warranty plans.
+  // Warranty plans must be identified from Sales Product Name (AQ) first,
+  // so a broader Level 3 classification (AP) cannot divert them to another group.
+  if(productKey.includes('screen protection plan')||productKey.includes('extended warranty plan')){
+    return productRule?productRule.model:'';
+  }
+  // Paid Film / Power bank are identified from Level 3 classification (AP).
   return levelRule?levelRule.model:(productRule?productRule.model:'');
 }
 function mgGcsmDashboardGroup(ruleType){
