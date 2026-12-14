@@ -254,6 +254,14 @@ async function mgLoadRuleCsv(){
   return {centerCount,gcsmCount,errors};
 }
 window.mgLoadRuleCsv=mgLoadRuleCsv;
+function mgRuleFor(model){
+  const key=mgHeaderKey(model);if(!key)return null;
+  const exact=MG_RULE_MAP.get(key);if(exact)return exact;
+  const matches=[...MG_RULE_MAP.entries()]
+    .filter(([ruleKey])=>ruleKey.length>=8&&key.includes(ruleKey))
+    .sort((a,b)=>b[0].length-a[0].length);
+  return matches[0]?.[1]||null;
+}
 function mgCenterRuleFor(model){
   const key=mgHeaderKey(model);if(!key)return null;
   const exact=MG_CENTER_RULE_MAP.get(key);if(exact)return exact;
@@ -405,9 +413,9 @@ function mgUpload(file,src){
     if(!a.length)throw Error('Đã tìm thấy sheet "'+sheetName+'" nhưng không đọc được mã đơn. Các cột tiêu đề: '+headers.filter(Boolean).slice(0,40).join(' | ')+'. Kiểm tra cột mã đơn hoặc gửi ảnh hàng tiêu đề để bổ sung nhận diện.');
     const key=src==='CENTER'?'centerRecords':'gcsmRecords',old=currentData[key],metaKey=src==='CENTER'?'centerFileName':'gcsmFileName',metaSnapshot={...currentData.meta};if(src==='CENTER'&&!a.some(mgIsEffectiveCenter))throw Error('File Center SO không có đơn trạng thái Hiệu lực được nhận diện. Dữ liệu Center SO cũ được giữ nguyên; kiểm tra lại cột Trạng thái.');currentData[key]=a;mgApplyRuleMapToRecords({persist:false});currentData.meta[metaKey]=file.name;currentData.meta.fileName='Center SO (Rule-NEWT12) + GCSM SO (Rule.csv)';currentData.meta.uploadedAt='Cập nhật '+new Date().toLocaleString('vi-VN');
     if(!mgPersist()){currentData[key]=old;currentData.meta=metaSnapshot;throw Error('Không đủ dung lượng lưu trên trình duyệt. Dữ liệu cũ được khôi phục.');}
-    if(status)status.textContent='Đã nạp '+a.length+' dòng từ sheet "'+sheetName+'" • '+file.name;
+    const unmatched=src==='CENTER'?a.filter(r=>!r.ruleMatched):[];if(status)status.textContent='Đã nạp '+a.length+' dòng từ sheet "'+sheetName+'" • '+file.name+(unmatched.length?' • '+unmatched.length+' dòng chưa khớp Rule-NEWT12':' • đã đối chiếu Rule');
     try{if(typeof renderAll==='function')renderAll();mgRenderAll();mgRefreshFilteredViews();const latest=[...currentData.centerRecords,...currentData.gcsmRecords].map(r=>String(r.date||r.time||'').slice(0,10)).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();if(latest.length)document.getElementById('mgDailyDate').value=latest[latest.length-1];}catch(renderErr){console.error('Lỗi render sau upload',renderErr);if(status)status.textContent+=' (Đã lưu; tải lại trang để cập nhật giao diện)';}
-    if(typeof showToast==='function')showToast('Đã cập nhật '+(src==='CENTER'?'Center SO':'GCSM SO')+' ('+a.length+' dòng).');
+    if(typeof showToast==='function')showToast('Đã cập nhật '+(src==='CENTER'?'Center SO':'GCSM SO')+' ('+a.length+' dòng).'+(unmatched.length?' Cảnh báo: '+unmatched.length+' dòng Center SO chưa khớp Rule-NEWT12 nên đang 0 điểm.':''),unmatched.length?'info':'success');
   }catch(err){console.error('Upload '+src+' thất bại:',err);if(status)status.textContent='Upload thất bại: '+err.message;if(typeof showToast==='function')showToast('Lỗi upload '+src+': '+err.message,'error');else alert(err.message);}};
   rd.readAsArrayBuffer(file);
 }
