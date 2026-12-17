@@ -247,7 +247,7 @@ async function mgLoadRuleCsv(){
   if(centerCount||gcsmCount){
     mgApplyRuleMapToRecords();
     if(typeof renderAll==='function')renderAll();
-    if(typeof showToast==='function')showToast('Đã đồng bộ Rule: Center SO '+centerCount+' dòng (Rule-NEWT12) • GCSM SO '+gcsmCount+' dòng (Rule-GCSM.csv).','success');
+    console.info('Rule đã tải: Center SO '+centerCount+' dòng (Rule-NEWT12) • GCSM SO '+gcsmCount+' dòng (Rule-GCSM.csv).');
   }else if(typeof showToast==='function'){
     showToast('Không tải được bộ quy tắc tính điểm: '+errors.join(' | '),'error');
   }
