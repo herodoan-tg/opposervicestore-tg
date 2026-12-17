@@ -217,41 +217,53 @@ const MG_RULE_MAP=new Map(MG_RULE_ROWS.map(([model,points,type])=>[mgHeaderKey(m
 const MG_CENTER_RULE_MAP=new Map();
 const MG_RULE_URL='https://raw.githubusercontent.com/herodoan-tg/opposervicestore-tg/main/Rule-GCSM.csv';
 const MG_CENTER_RULE_URL='https://raw.githubusercontent.com/herodoan-tg/opposervicestore-tg/main/Rule-NEWT12.csv';
-async function mgLoadRuleCsv(){
-  const errors=[];
-  let centerCount=0,gcsmCount=0;
-  try{
-    const res=await fetch(MG_CENTER_RULE_URL+'?v='+Date.now(),{cache:'no-store'});
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    const rows=mgCsvRows(await res.text()),next=new Map();
-    rows.forEach(row=>{
-      const keys=Object.keys(row);
-      const model=mgText(mgGet(row,keys,['Sản phẩm','Tên sản phẩm','Product']));
-      const points=mgNum(mgGet(row,keys,['Điểm','Points','Điểm tổng kết']));
-      if(model&&Number.isFinite(points)&&points>=0)next.set(mgHeaderKey(model),{model,points});
-    });
-    if(!next.size)throw new Error('Không tìm thấy cột Sản phẩm và Điểm hợp lệ trong Rule-NEWT12.csv');
-    MG_CENTER_RULE_MAP.clear();next.forEach((v,k)=>MG_CENTER_RULE_MAP.set(k,v));centerCount=next.size;
-  }catch(err){errors.push('Center SO: '+err.message);console.warn('Không tải được Rule-NEWT12.csv:',err);}
-  try{
-    const res=await fetch(MG_RULE_URL+'?v='+Date.now(),{cache:'no-store'});
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    const rows=mgCsvRows(await res.text()),next=new Map();
-    rows.forEach(row=>{
-      const keys=Object.keys(row),model=mgText(mgGet(row,keys,['Sản phẩm','Tên sản phẩm','Product'])),points=mgNum(mgGet(row,keys,['Điểm','Points','Điểm tổng kết'])),paidRule=mgText(mgGet(row,keys,['Paid amount (receivable after deduction)','Paid amount','Điều kiện thu phí']));
-      if(model&&Number.isFinite(points)&&points>=0)next.set(mgHeaderKey(model),{model,points,type:'GCSM',paidRule});
-    });
-    if(!next.size)throw new Error('Không tìm thấy các cột Sản phẩm và Điểm hợp lệ trong Rule-GCSM.csv');
-    MG_RULE_MAP.clear();next.forEach((v,k)=>MG_RULE_MAP.set(k,v));gcsmCount=next.size;
-  }catch(err){errors.push('GCSM SO: '+err.message);console.warn('Không tải được Rule.csv:',err);}
-  if(centerCount||gcsmCount){
-    mgApplyRuleMapToRecords();
-    if(typeof renderAll==='function')renderAll();
-    console.info('Rule đã tải: Center SO '+centerCount+' dòng (Rule-NEWT12) • GCSM SO '+gcsmCount+' dòng (Rule-GCSM.csv).');
-  }else if(typeof showToast==='function'){
-    showToast('Không tải được bộ quy tắc tính điểm: '+errors.join(' | '),'error');
+let MG_RULE_LOAD_PROMISE=null,MG_RULES_LOADED=false;
+async function mgLoadRuleCsv(options={}){
+  if(MG_RULE_LOAD_PROMISE){
+    const result=await MG_RULE_LOAD_PROMISE;
+    if(options.apply!==false)mgApplyRuleMapToRecords({persist:options.persist===true});
+    return result;
   }
-  return {centerCount,gcsmCount,errors};
+  if(MG_RULES_LOADED){
+    if(options.apply!==false)mgApplyRuleMapToRecords({persist:options.persist===true});
+    return {centerCount:MG_CENTER_RULE_MAP.size,gcsmCount:MG_RULE_MAP.size,errors:[]};
+  }
+  MG_RULE_LOAD_PROMISE=(async()=>{
+    const errors=[];
+    let centerCount=0,gcsmCount=0;
+    try{
+      const res=await fetch(MG_CENTER_RULE_URL,{cache:'force-cache'});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const rows=mgCsvRows(await res.text()),next=new Map();
+      rows.forEach(row=>{
+        const keys=Object.keys(row),model=mgText(mgGet(row,keys,['Sản phẩm','Tên sản phẩm','Product'])),points=mgNum(mgGet(row,keys,['Điểm','Points','Điểm tổng kết']));
+        if(model&&Number.isFinite(points)&&points>=0)next.set(mgHeaderKey(model),{model,points});
+      });
+      if(!next.size)throw new Error('Không tìm thấy cột Sản phẩm và Điểm hợp lệ trong Rule-NEWT12.csv');
+      MG_CENTER_RULE_MAP.clear();next.forEach((v,k)=>MG_CENTER_RULE_MAP.set(k,v));centerCount=next.size;
+    }catch(err){errors.push('Center SO: '+err.message);console.warn('Không tải được Rule-NEWT12.csv:',err);}
+    try{
+      const res=await fetch(MG_RULE_URL,{cache:'force-cache'});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const rows=mgCsvRows(await res.text()),next=new Map();
+      rows.forEach(row=>{
+        const keys=Object.keys(row),model=mgText(mgGet(row,keys,['Sản phẩm','Tên sản phẩm','Product'])),points=mgNum(mgGet(row,keys,['Điểm','Points','Điểm tổng kết'])),paidRule=mgText(mgGet(row,keys,['Paid amount (receivable after deduction)','Paid amount','Điều kiện thu phí']));
+        if(model&&Number.isFinite(points)&&points>=0)next.set(mgHeaderKey(model),{model,points,type:'GCSM',paidRule});
+      });
+      if(!next.size)throw new Error('Không tìm thấy các cột Sản phẩm và Điểm hợp lệ trong Rule-GCSM.csv');
+      MG_RULE_MAP.clear();next.forEach((v,k)=>MG_RULE_MAP.set(k,v));gcsmCount=next.size;
+    }catch(err){errors.push('GCSM SO: '+err.message);console.warn('Không tải được Rule-GCSM.csv:',err);}
+    MG_RULES_LOADED=!!(centerCount||gcsmCount);
+    return {centerCount,gcsmCount,errors};
+  })();
+  const result=await MG_RULE_LOAD_PROMISE;
+  if(options.apply!==false)mgApplyRuleMapToRecords({persist:options.persist===true});
+  if(options.render===true&&typeof renderAll==='function')renderAll();
+  if(options.notify===true&&typeof showToast==='function'){
+    if(result.centerCount||result.gcsmCount)showToast('Đã đồng bộ Rule: Center SO '+result.centerCount+' dòng (Rule-NEWT12) • GCSM SO '+result.gcsmCount+' dòng (Rule-GCSM.csv).','success');
+    else showToast('Không tải được bộ quy tắc tính điểm: '+result.errors.join(' | '),'error');
+  }
+  return result;
 }
 window.mgLoadRuleCsv=mgLoadRuleCsv;
 function mgRuleFor(model){
