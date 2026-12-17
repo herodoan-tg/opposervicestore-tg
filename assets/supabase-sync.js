@@ -6,7 +6,7 @@
   const TARGET_KEY='oppo_shop_dashboard_targets_v1';
   const DATA_KEY='oppo_shop_dashboard_latest_data_v1';
   const CLIENT_KEY='oppo_dashboard_client_id_v1';
-  let client=null,channel=null,saveTimer=null,saving=false,pending=false,remoteReady=false,resolveReady;const readyPromise=new Promise(resolve=>{resolveReady=resolve;});
+  let client=null,channel=null,saveTimer=null,saving=false,pending=false,remoteReady=false,applyingRemote=false,lastAppliedAt=0,resolveReady;const readyPromise=new Promise(resolve=>{resolveReady=resolve;});
   let clientId=localStorage.getItem(CLIENT_KEY);
   if(!clientId){clientId='web-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);try{localStorage.setItem(CLIENT_KEY,clientId);}catch(e){}}
   const el=id=>document.getElementById(id);
@@ -25,24 +25,31 @@
     }
   }
   function validData(data){return !!(data&&Array.isArray(data.categories)&&Array.isArray(data.centerRecords)&&Array.isArray(data.gcsmRecords));}
-  async function applyRemoteState(row){
+  async function applyRemoteState(row,initial=false){
     if(!row||!validData(row.data))return false;
-    currentData=row.data;
-    try{localStorage.setItem(DATA_KEY,JSON.stringify(row.data));if(row.targets)localStorage.setItem(TARGET_KEY,JSON.stringify(row.targets));else localStorage.removeItem(TARGET_KEY);}catch(e){}
-    remoteReady=true;resolveReady(true);
-    // Reapply the latest repository Rule.csv after remote data is loaded.
-    // This prevents an older Supabase snapshot from overwriting recalculated points.
-    if(typeof window.mgLoadRuleCsv==='function')await window.mgLoadRuleCsv();
-    if(typeof window.renderAll==='function')window.renderAll();
-    const when=row.updated_at?new Date(row.updated_at).toLocaleString('vi-VN'):'';
-    status('Đã đồng bộ'+(when?' • '+when:''),'good');
-    return true;
+    if(!initial&&row.client_id===clientId)return false;
+    const stamp=row.updated_at?Date.parse(row.updated_at):0;
+    if(!initial&&stamp&&stamp<=lastAppliedAt)return false;
+    if(applyingRemote)return false;
+    applyingRemote=true;
+    try{
+      currentData=row.data;
+      try{localStorage.setItem(DATA_KEY,JSON.stringify(row.data));if(row.targets)localStorage.setItem(TARGET_KEY,JSON.stringify(row.targets));else localStorage.removeItem(TARGET_KEY);}catch(e){}
+      remoteReady=true;resolveReady(true);
+      // Rule files are fetched once and applied without writing the received snapshot back.
+      if(typeof window.mgLoadRuleCsv==='function')await window.mgLoadRuleCsv({persist:false,render:false,notify:false});
+      if(typeof window.renderAll==='function')window.renderAll();
+      if(stamp)lastAppliedAt=Math.max(lastAppliedAt,stamp);
+      const when=row.updated_at?new Date(row.updated_at).toLocaleString('vi-VN'):'';
+      status('Đã đồng bộ'+(when?' • '+when:''),'good');
+      return true;
+    }finally{applyingRemote=false;}
   }
   async function loadSharedState(){
     status('Đang tải dữ liệu chung…');
     const {data,error}=await client.from(STATE_TABLE).select('id,data,targets,updated_at,updated_by,client_id').eq('id','main').maybeSingle();
     if(error){status('Chưa cấp quyền đồng bộ công khai','bad');console.error('Supabase read:',error);resolveReady(false);return;}
-    if(data){await applyRemoteState(data);return;}
+    if(data){await applyRemoteState(data,true);return;}
     remoteReady=true;resolveReady(true);
     status('Chưa có dữ liệu chung • hãy upload 2 file','neutral');
   }
@@ -58,15 +65,17 @@
     if(pending)queueSave();
   }
   function queueSave(){
-    if(!client||!remoteReady)return;
+    if(!client||!remoteReady||applyingRemote)return;
     pending=true;clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,900);
   }
   function subscribe(){
     if(channel)client.removeChannel(channel);
     channel=client.channel('oppo-dashboard-public-main').on('postgres_changes',{event:'*',schema:'public',table:STATE_TABLE,filter:'id=eq.main'},payload=>{
       const row=payload.new;
-      if(!row||row.client_id===clientId||pending||saving)return;
-      applyRemoteState(row);
+      if(!row||row.client_id===clientId||pending||saving||applyingRemote)return;
+      const stamp=row.updated_at?Date.parse(row.updated_at):0;
+      if(stamp&&stamp<=lastAppliedAt)return;
+      applyRemoteState(row,false);
     }).subscribe();
   }
   async function init(){
